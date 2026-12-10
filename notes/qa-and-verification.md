@@ -34,3 +34,13 @@
 ## Figures must come from the real run
 
 - **Rule:** Numbers, diagrams and benchmarks in a report come from the actual build or simulation state, never from an illustration of what they would probably be.
+
+## Prove the metric can fail before trusting a pass
+
+- **Mistake:** Treating a single measurement as a result, and a passing check as proof that the check works.
+- **Symptom:** A difference reported between two runs that was smaller than the instrument's own run-to-run variation; a test that would have passed anything put in front of it.
+- **Root cause:** The measurement's resolution was never established, and the check was never shown to fail on a known-bad input.
+- **Fix:** Run the control several times to establish the noise floor, then report any delta against that floor rather than against zero. Feed the check a case that must fail and confirm it does.
+- **Rule:** Before trusting a pass, prove the metric can fail, and establish the instrument's own noise floor before diffing two runs.
+
+See also: [working-protocol.md](working-protocol.md) for naming where a verification lives, and [deploys-and-hosting.md](deploys-and-hosting.md) for delivering an artifact when publishing is not available.

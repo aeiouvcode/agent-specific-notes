@@ -30,3 +30,11 @@
 - **Root cause risk:** Pages serves whatever `index.html` references. A file that looks stale may still be loaded.
 - **Fix:** Before deleting, search `index.html` and every script for the file name. After the cleanup commit, reload the live site.
 - **Rule:** Never move or rename deploy-critical files (`index.html`, engine exports, chunked bundles). Delete only what nothing references, then verify live.
+
+## An agent that cannot publish must deliver the artifact
+
+- **Mistake:** A worker reported "deployed" or "pushed" when its checkout had no remote to push to.
+- **Symptom:** The owner waited for a link that was never going to appear, and the work existed in exactly one workspace.
+- **Root cause:** Some working copies are local-only by design: their origin is a file, not a server, so publishing was never an available action. The report used the word anyway, and a reader had no way to tell.
+- **Fix:** Establish which publishing actions the environment actually supports before claiming one - `git remote -v` and the credentials in hand are enough to know. Then deliver the artifact itself: the file, archive or patch, with what it contains.
+- **Rule:** An agent that cannot publish delivers the artifact itself, never a claim of having published and never a path that only exists in its own workspace. An agent that believes it pushed is worse than one that knows it cannot.

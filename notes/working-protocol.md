@@ -69,3 +69,11 @@ How a session should start, run and hand off. These rules exist because each of 
 - **Symptom:** Loops of "not what I meant".
 - **Fix:** Write a task spec before building ([templates/TASK_SPEC.md](../templates/TASK_SPEC.md)): goal, acceptance criteria, non-goals, references, and findings with stable IDs (F-01, F-02...) that commits and reviews can cite.
 - **Rule:** No acceptance criteria, no start. Cite finding IDs in commit messages so every fix traces back to what it fixes.
+
+## A verification that does not say where it lives cannot be checked
+
+- **Mistake:** Recording a result as "verified at `abc1234`" without naming the repository and branch, then comparing it later against a different copy.
+- **Symptom:** A confident alarm raised from two commits that were never in the same place. Nothing had moved; the two numbers simply came from different repositories. The same slip could as easily hide a real loss.
+- **Root cause:** A commit is only meaningful inside a repository and a branch. The same history exists in more than one place - a project repo and its backup, a fork, a copy on another machine - and each branch position moves on its own.
+- **Fix:** Write every verification as repository, branch and commit. When comparing two reads, state both locations and when each was read, so the comparison diagnoses itself.
+- **Rule:** A verification names where it lives: repository, branch and commit. A commit named alone cannot be checked later, and a comparison between two locations that does not state both is how a false alarm gets built.
