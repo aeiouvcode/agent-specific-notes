@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;background:#FBF6EE}canvas{display:block}#s{margin:8px;font:14px system-ui}</style></head>
+<body><canvas id=c width=200 height=200></canvas><div id=s>idle</div><button id=b>tap</button>
+<script>
+// same markup, the render throws before painting and the tap does nothing:
+// a blank canvas with no state change is the failure this fixture represents.
+const g=document.getElementById('c').getContext('2d');
+throw new Error('render failed');
+</script></body></html>

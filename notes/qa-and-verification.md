@@ -43,4 +43,12 @@
 - **Fix:** Run the control several times to establish the noise floor, then report any delta against that floor rather than against zero. Feed the check a case that must fail and confirm it does.
 - **Rule:** Before trusting a pass, prove the metric can fail, and establish the instrument's own noise floor before diffing two runs.
 
+## A number that cannot tell success from a broken instrument
+
+- **Mistake:** Reporting a measurement without asking what else could have produced the same number.
+- **Symptom:** A pixel diff of 0% between two frames that never rendered; a frame rate of 2.5 fps on a page that was fine; a revert that reported success and changed nothing; an axis that scored a blank page the same as a working one.
+- **Root cause:** Each of these is a number consistent with success, failure and a misconfigured instrument at once, and the report carried no field that could separate them.
+- **Fix:** `tools/critic-instrument-check/` runs ten detectors, each against a known-bad record it must fire on: dead axis, off-palette or non-unanimous sample box, blank frame, unsatisfiable threshold, baseline equal to candidate, control page also below the threshold, elapsed time with no state change, overall score more than 2 above the weakest axis, more than one sha256 in one set of numbers, and a revert whose HEAD still holds the changed bytes.
+- **Rule:** Every number a report carries names the artifact it was measured on (sha256), the commit, and the instrument (browser, engine, DPR, viewport, toolchain). A number that names none of those cannot be checked, and no detector can see it.
+
 See also: [working-protocol.md](working-protocol.md) for naming where a verification lives, and [deploys-and-hosting.md](deploys-and-hosting.md) for delivering an artifact when publishing is not available.
