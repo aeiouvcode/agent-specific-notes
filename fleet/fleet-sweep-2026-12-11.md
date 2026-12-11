@@ -279,6 +279,22 @@ frameforge-studio 88 of 110, open-muse 9 of 35, edge-ai 3 of 32, qrfold 3 of 18,
 ### 9. DOMContentLoaded over one second, 6 pages
 skytether 16,174 ms, tiny-patiala 5,754, apex-tide 3,291, ljusvik 1,446, tidemill 1,319, reality-js 1,185. Audit browser, so these are relative.
 
+### Routing, as corrected after dispatch
+
+The routing table was sent separately and has since been corrected three times by the owner of the
+work, which is the right way for it to be corrected:
+
+- `frameforge-studio`'s 88 unlabelled inputs is fixed and measured: 80 to 0 through the
+  accessibility tree, verified from a fresh clone. Off the list.
+- `open-muse` and the relay are the same workspace, so open-muse's contrast 2.31 and its nine
+  unlabelled controls go to the relay rather than to a separate lane.
+- `aurelia`'s contrast 4.09 goes to its own lane, which is live.
+
+One correction of my own that changes the shape of the list: the 15 to 20px targets I first
+reported as a fleet-wide class are almost all the back link and the small print. That is one
+design-system decision for the fleet, not thirty page fixes, and it should be routed as a decision
+rather than as a defect list.
+
 ## Security: served bytes
 
 Question: does any live page carry a secret, a key, a token or a credential in served bytes, in any form.
@@ -326,8 +342,44 @@ as good as the statement of its blind spots:
 3. **A secret that was never committed is out of scope.** Only what entered git can be found here.
 4. **Private repositories are out of scope.** All 67 are public. A private repo would need its own
    credential and its own scan.
-5. **Deletion does not remove a blob from history, which is why this pass works at all.** The
-   corollary is that a rewrite or a force-push before this scan could have removed the evidence.
+5. **This proves the history as it stands is clean. It does not prove nothing was ever committed.**
+   Deletion does not remove a blob from history, which is why this pass works at all. The corollary
+   is that a rewrite or a force-push before this scan could have removed the evidence, and no scan
+   of the current history can see what a force-push removed. A reader who takes "clean history" to
+   mean "nothing ever leaked" would be drawing a conclusion this evidence does not support.
+
+### The zero that proves nothing
+
+The per-repo table shows one repo, `Instinct`, with 0 commits and 0 blobs read. It reports zero
+hits, and that zero is worth exactly nothing: there is nothing there to scan. It is in the table
+deliberately. Every other zero in the table means something because this one plainly does not, and
+the contrast is only visible when the table shows what each repo read.
+
+### Binary blobs, scanned as raw bytes
+
+The text pass skipped any blob with a NUL byte in its first 4 KB. Those blobs were then scanned
+again as raw byte sequences, not decoded and not interpreted: the same 15 patterns, run over the
+whole blob.
+
+- 558 binary blobs, 1,424.3 MB, across the 67 repos.
+- 13 hits, all on the private-key pattern, all the same 27-byte value (sha256
+  `3021d90eb9437b2d…`), in 10 repos.
+- All 13 are inside `index.wasm`, the Godot/Unity WebAssembly runtime, and all are the same thing:
+  a PEM label table compiled into a TLS library. The blob contains BEGIN and END labels for
+  PRIVATE KEY, ENCRYPTED PRIVATE KEY, EC PRIVATE KEY, RSA PRIVATE KEY, PUBLIC KEY, RSA PUBLIC KEY
+  and CERTIFICATE, with zero bytes of base64 after any of them. It is a parser's vocabulary, not
+  a key.
+- Adjudicated hit count: 0 credentials.
+
+This is worth keeping because of what it says about the instrument. A text scan that had not
+skipped these blobs would have reported 13 private-key hits across 10 repos and started an
+incident. The pattern was right and the conclusion would have been wrong, which is the same defect
+as everything else in this file: a check that fires without the ability to say which of two things
+it found.
+
+The remaining hole is the 510 object entries with binary extensions that are not wasm: images,
+fonts, packed assets. Text extraction from those is a different problem and a regex is not the
+answer. That hole stays open, with its size stated.
 
 Per repo, so that every zero shows what it read:
 
@@ -400,6 +452,41 @@ Per repo, so that every zero shows what it read:
 | vargmyra | yes | 5 | 7 | 7 | 0 |
 | vault-key | yes | 12 | 15 | 15 | 0 |
 | wildlight | yes | 5 | 5 | 5 | 0 |
+
+## Pattern provenance: no single scanner has the full list
+
+The 15th pattern came from another lane's scanner, not from me. `relay-agent/prepush-secret-scan.sh`
+matches `thk_live_`, the token prefix `harbor-mind` validates, and my first pass did not have it.
+The first pass would have missed the one prefix this fleet actually uses.
+
+Standing fact, because it is a property of the fleet rather than of one scan: **the scanners were
+written independently, and coverage is the union of their pattern lists, not any single one.**
+No scanner here has the complete list.
+
+Where each pattern came from, for the next person who has to add one:
+
+| pattern | in this scan | in relay-agent's pre-push scanner |
+|---|---|---|
+| private key blocks | yes | no |
+| AWS key IDs | yes | no |
+| GitHub tokens (`ghp_`, `github_pat_`, and the rest) | yes | yes, `ghp_` and `github_pat_` |
+| Google API keys | yes | no |
+| OpenAI `sk-` | yes | yes |
+| Anthropic `sk-ant-` | yes | no |
+| Stripe live and test | yes | no |
+| Slack `xox` | yes | no |
+| JWT triples | yes | no |
+| Twilio `SK` | yes | no |
+| Mapbox secret | yes | no |
+| Supabase `service_role` | yes | no |
+| user:password in a URL | yes | no |
+| `thk_live_` | yes, added today from relay-agent | yes |
+| generic name-plus-literal | yes | yes, `api_key`, `access_token`, `password` |
+
+I have read relay-agent's list and my own. I have not audited the money-tools harness or the
+design lane's contrast harness for secret patterns and cannot say what they cover, so the union
+above is the union of the two lists I have actually seen, not of every scanner in the fleet. A new
+prefix should be added to both lists and to any other scanner that exists.
 
 ## The standard the rest should be measured against
 
