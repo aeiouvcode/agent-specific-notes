@@ -52,3 +52,11 @@
 - **Rule:** Every number a report carries names the artifact it was measured on (sha256), the commit, and the instrument (browser, engine, DPR, viewport, toolchain). A number that names none of those cannot be checked, and no detector can see it.
 
 See also: [working-protocol.md](working-protocol.md) for naming where a verification lives, and [deploys-and-hosting.md](deploys-and-hosting.md) for delivering an artifact when publishing is not available.
+
+## A rule that governs a process has to be applied by the process, not by the commit that describes it
+
+- **Mistake:** Writing a rule into a commit, a SPEC or a results document and treating that as having applied it.
+- **Symptom:** The rule reads correctly and the very change that carries it breaks it. A SPEC commit saying "evidence images stop being committed to this branch" added two evidence images itself, and the next range added two more. A results file warning that "a clean table where three rows rest on ten midpoints and three on two thousand reads as uniform and is not" led with a table where cases and midpoints shared one column. A probe kept calling `toFixed(2)` after the pages had moved to `pct()`, and reported four pages still broken that were fixed.
+- **Root cause:** A rule in prose binds whoever reads it next. The artefact it governs - a template, a harness, a generator, a checklist line - is written by someone who has not read it yet, so the rule has no enforcement point and nothing fails when it is broken.
+- **Fix:** Name the artefact that will carry the rule and change that artefact in the same commit. "Evidence images stop being committed" belongs in the commit helper that stages files, not in a SPEC. "Midpoints and cases are separate columns" belongs in the script that emits the table. "Test the display function the page actually uses" belongs in the probe, resolving `pct` when it exists. Where no such artefact exists, say so and treat the rule as a note rather than a control.
+- **Rule:** A rule with no enforcement point is a note. When writing one, either change the thing that will apply it, or state plainly that it is advisory.
