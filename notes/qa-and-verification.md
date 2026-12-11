@@ -60,3 +60,43 @@ See also: [working-protocol.md](working-protocol.md) for naming where a verifica
 - **Root cause:** A rule in prose binds whoever reads it next. The artefact it governs - a template, a harness, a generator, a checklist line - is written by someone who has not read it yet, so the rule has no enforcement point and nothing fails when it is broken.
 - **Fix:** Name the artefact that will carry the rule and change that artefact in the same commit. "Evidence images stop being committed" belongs in the commit helper that stages files, not in a SPEC. "Midpoints and cases are separate columns" belongs in the script that emits the table. "Test the display function the page actually uses" belongs in the probe, resolving `pct` when it exists. Where no such artefact exists, say so and treat the rule as a note rather than a control.
 - **Rule:** A rule with no enforcement point is a note. When writing one, either change the thing that will apply it, or state plainly that it is advisory.
+
+## The instrument that cannot fail
+
+An instrument that cannot return the failing answer is worse than no instrument, because it still reports a number and the number looks like evidence. This is not a wrong measurement. It is a measurement whose every possible reading is consistent with success, so the thing being measured can be absent, broken or inert and the reading comes out the same.
+
+It was the most repeated failure of this week: seven instances, seven lanes, seven different media. In each one the lane built a better instrument afterwards, and the recovery took the same shape every time, which is why it is worth writing down once instead of seven times.
+
+### Seven cases
+
+**Frame zero, the mute hold.** An early-feedback check counted pixels changed against a rain field that changes every frame. It reported +14 percent at 200 ms and called it "not mute, not loud". A rim that draws nothing and a rim that draws perfectly both produce a number above zero, because the rain moves. Re-measured by hue instead - reddish pixels in a cloak band the cape does not reach and rain cannot satisfy - the answer was 0 at 133, 175 and 219 ms, and never above 1.16:1 across the whole hold. The acknowledgment did not exist, and the first instrument had said it did.
+
+**The design rubric that stopped failing.** A review rubric was rewritten twice in five rounds, both times after its object failed a rule. After round three, no rule it wrote ever failed a build again. A rubric that only ever passes its object is not measuring the object, and the direction of travel is invisible unless someone records which rule judged which build. The lane now keeps a ledger of exactly that.
+
+**Aurelia, the compressor with nothing to compress.** A master compressor was cleared by an A/B on a build whose sampler was already flattening velocity to within 2 dB. The result was "the compressor accounts for 0.1 to 0.3 dB", true and meaningless, because there was nothing left for it to compress. Re-run on the fixed build, the same hook showed 0.11 to 0.18 dB/dB and revealed that with it bypassed all three registers hit the written dynamics.
+
+**tilth, three axes in three rounds.** A luminance gradient, a frame-wide edge share and an object count were each replaced because the axis could not carry the target written in its own units. The edge axis responds at 0.026 points of share per object in view, so a five-point target needs about a thousand objects; it was measuring the trees, the soil rows and the UI chrome, and the target had been written before anyone asked what the axis could resolve.
+
+**The video notes, graded against the wrong format.** A set of pieces was graded against a "ceiling" of longest-still-stretch and caption share derived from long-form reference videos. A silent, text-driven 21-second clip cannot pass a still-stretch ceiling built on a narrated explainer, and the best piece in the set failed it while the worst passed. The ceiling measured the format the lane had chosen, not the quality of the work.
+
+**The money probe that never reached the boundary.** A rounding probe could not land on a boundary because the boundary was not where the probe assumed it was. Its "no discrepancy found" was equally consistent with a correct page and a broken one, and it took a rebuilt probe - one that counted how many cases actually sat on a midpoint - to tell them apart.
+
+**"The bundle verifies" taken as "the fetch works."** A bundle can print that it is okay and record a complete history while every fetch into an empty repository dies on a missing object. A hash that matches what you remember pushing proves nothing either. Only fetching into an empty repo settles it.
+
+### The test
+
+One question, asked before the reading is trusted: name the result that would make you say the thing is bad. If no possible reading of the instrument produces that result, the instrument is not measuring the thing.
+
+### Three checks that catch it
+
+- **A rest control.** Read the instrument with the change absent. If it does not read zero, or clearly different, the instrument is measuring the background. The frame-zero acknowledgment mask reads 0 and 0 on two idle frames; the measure it replaced had no rest state at all.
+- **Name what else satisfies the mask.** Every filter, mask or key selects by a property, and other things share properties. A cream burst wedge passed a "bright and neutral" filter written for the arrival ring and was counted as burst. A shadow filter keyed on the size being changed reports "nothing changed" whatever happens, which is also what a bad change reports. Say what else can pass, then show that it does not.
+- **Measure the instrument's response before writing the target.** Two or three settings of the change, read in the instrument's own units, tell you whether the target is reachable at all. tilth now does this before every target, and it is the rule that stopped a fourth unusable axis from being written.
+
+### A corollary
+
+A check that shares the defect of the thing it checks proves nothing. Two oracles using the same rounding rule agree with each other and can both be wrong. A tolerance wider than the defect passes everything. The check has to be built by a different path than the thing it checks, or it is a mirror.
+
+- **Rule:** Before trusting a reading, name the result that would make you call the thing bad. If the instrument cannot produce that result, replace the instrument, not the target.
+
+See also: [A number that cannot tell success from a broken instrument](#a-number-that-cannot-tell-success-from-a-broken-instrument) above, and [Prove the metric can fail before trusting a pass](#prove-the-metric-can-fail-before-trusting-a-pass).
