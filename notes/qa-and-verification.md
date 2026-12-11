@@ -118,3 +118,11 @@ Three cases in one day, in two projects.
 **The check, and it is cheap:** when you change a condition or a variable, list every branch that condition now gates, and re-measure each of them in the same session, including the ones you did not intend to touch. In the first case that is one grep for the variable and one four-second counter run.
 
 - **Rule:** Measure the thing you did not change, on the bytes you just produced, before calling the round done. A comment describing a property is not evidence the property holds: it was true when written and became a description of unreachable code, and only measuring the property on the new bytes catches that.
+
+## A green workflow is not the same claim as the checks having run
+
+- **Mistake:** Reporting "CI is green" after a workflow went from `in_progress` to `completed success`, having watched the step list but not the job output.
+- **Symptom:** The step-level result said every step passed, and the log endpoint returned 403 because reading job logs needs an authenticated token. The claim that the ten checks inside the job actually ran, and what they printed, rested on running the identical script by hand against the same URL - which is evidence, but a different piece of evidence from the job's own output.
+- **Root cause:** "Green" is a claim about the runner, not about the checks. A step can pass because it exited zero, because it was skipped by a condition nobody read, or because it asserted nothing - the empty-harness trap in a new place. Without the log body, the only thing observed is the exit status.
+- **Fix:** State the scope you actually observed: which run, which commit, which steps, and whether the output was read or only the status. If the logs are unreadable, say so in the same sentence as the green, and say what the content rests on instead.
+- **Rule:** Do not restate a watched status as a verified result. "The run completed with every step green; I could not read the job output, so the check contents are known from running the same script locally" is the honest sentence, and it is stronger than "CI passes" because the next person can tell exactly what is and is not covered.
