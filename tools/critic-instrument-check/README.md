@@ -42,15 +42,34 @@ It measures four local fixtures through a real browser:
 - `fixtures/broken.html` — same markup, the render throws before painting anything
 - `fixtures/hung.html` — paints, but the tap handler does nothing
 - `fixtures/straddle.html` — a hard colour edge exactly under the sample point
+- `fixtures/copy-of-good.html` — byte-identical to `good.html`, the shape of a script copied onto itself
+- `fixtures/slow-control.html` — a deliberately heavy page, to prove a control can be the slow one
+- `fixtures/blank-control.html` — a trivial page, to establish the instrument's own ceiling
+
+It also measures `good.html` a second time at a 390x200 viewport, so a threshold taller
+than the viewport has a live case rather than only a synthetic one.
 
 then applies all ten detectors to those measurements plus a known-bad record per detector.
 Exit code 0 means every detector fired on its known-bad case. It says nothing about whether
 the detectors are pointed at the right things.
 
-Last run: ten of ten fired on their known-bad record; six fired on live fixtures
-(D1, D2, D3, D7, D10 on the fixtures above, D2 twice). D4, D5, D6, D8, D9 returned clean
-on the fixtures, which is correct: those fixtures carry no threshold, baseline, control or
-mixed provenance to trip.
+Last run: ten of ten fired on their known-bad record; eight fired on a live artifact
+(D1, D2 twice, D3, D4, D5, D6, D7 twice, D10).
+
+The two that have never fired outside their known-bad record are D8 and D9, and that is
+the correct answer rather than a gap: both read a *report* (an overall score, a provenance
+list) and not a page, so a known-bad report is the complete test of them. Building a
+fixture page for either would prove nothing extra.
+
+D6 has two branches. The live case proves the one where the control is heavier than the
+target: a slow control is not a slow instrument, and the detector says so. The other
+branch, a target pinned at a genuinely low ceiling, is proven only by its known-bad record,
+because a 20x CPU throttle in this environment still leaves both pages above 30 fps.
+
+This distinction was a bug here first. The run used to print "no live fixture" for any
+detector that returned anything other than N/A, which counted a quiet CLEAN as proof. It
+now counts only a CAUGHT on a real artifact as fired, because a detector that has only
+ever stayed silent is unproven by the same standard it applies to everything else.
 
 ## What this does not catch
 

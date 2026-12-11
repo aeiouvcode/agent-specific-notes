@@ -93,11 +93,13 @@ const detectors = [
     guards: 'a frame rate that measures the audit machine rather than the build',
     run(r) {
       if (!r.perf || !r.perf.controlFps) return {verdict: 'N/A', detail: 'no control run'};
-      const ratio = r.perf.targetFps / r.perf.controlFps;
-      if (r.perf.controlFps < 30) return {verdict: 'CAUGHT', detail: 'control page ran at ' + r.perf.controlFps.toFixed(1) + ' fps: the instrument is the bottleneck, ' + r.perf.targetFps.toFixed(1) + ' fps says nothing about the build'};
-      return ratio < 0.5
-        ? {verdict: 'CAUGHT', detail: 'target at ' + r.perf.targetFps.toFixed(1) + ' fps against a ' + r.perf.controlFps.toFixed(1) + ' fps control: ' + (100 * ratio).toFixed(0) + '% of the ceiling'}
-        : {verdict: 'CLEAN', detail: 'target ' + r.perf.targetFps.toFixed(1) + ' fps, control ' + r.perf.controlFps.toFixed(1) + ' fps'};
+      const {controlFps, targetFps} = r.perf;
+      if (controlFps >= 30) return {verdict: 'CLEAN', detail: 'ceiling ' + controlFps.toFixed(1) + ' fps is high enough for the target reading (' + targetFps.toFixed(1) + ') to be about the build'};
+      // a control below 30 fps only means the instrument is limited if the target could
+      // not beat it. A target that runs faster than its own control means the control was
+      // a heavy page, not a ceiling, and the reading cannot be attributed either way.
+      if (targetFps > controlFps * 1.3) return {verdict: 'CAUGHT', detail: 'control ran at ' + controlFps.toFixed(1) + ' fps but the target ran at ' + targetFps.toFixed(1) + ': the control was not a ceiling, so it proves nothing about the target'};
+      return {verdict: 'CAUGHT', detail: 'target at ' + targetFps.toFixed(1) + ' fps sits at a ' + controlFps.toFixed(1) + ' fps ceiling: the number is the instrument, not the build'};
     }
   },
   {
@@ -164,9 +166,10 @@ const knownBad = {
 };
 
 // ---------- measurement ----------
-async function measure(browser, file, {tap = true, samplePoints = []} = {}) {
+async function measure(browser, file, {tap = true, samplePoints = [], viewport = {width: 390, height: 844}, throttle = 0} = {}) {
   const page = await browser.newPage();
-  await page.setViewport({width: 390, height: 844, deviceScaleFactor: 2});
+  await page.setViewport({...viewport, deviceScaleFactor: 2});
+  if (throttle) await page.emulateCPUThrottling(throttle);
   const errors = [];
   page.on('pageerror', e => errors.push(String(e).slice(0, 80)));
   await page.goto('file://' + file, {waitUntil: 'load'});
@@ -174,6 +177,7 @@ async function measure(browser, file, {tap = true, samplePoints = []} = {}) {
 
   const samples = await page.evaluate(pts => {
     const c = document.querySelector('canvas');
+    if (!c) return [];
     const g = c.getContext('2d');
     return pts.map(([x, y]) => {
       const d = g.getImageData(x - 1, y - 1, 3, 3).data;
@@ -190,6 +194,12 @@ async function measure(browser, file, {tap = true, samplePoints = []} = {}) {
   }, samplePoints);
 
   const stateBefore = await page.evaluate(() => (document.getElementById('s') || {}).textContent || '');
+  const fps = await page.evaluate(() => new Promise(res => {
+    let n = 0;
+    const t0 = performance.now();
+    const tick = () => { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(tick); else res(n * 1000 / (performance.now() - t0)); };
+    requestAnimationFrame(tick);
+  }));
   const statsBefore = await page.evaluate(canvasStatsInPage);
   const before = await page.screenshot({encoding: 'base64'});
   const t0 = Date.now();
@@ -203,7 +213,7 @@ async function measure(browser, file, {tap = true, samplePoints = []} = {}) {
   const after = await page.screenshot({encoding: 'base64'});
   await page.close();
   return {file, stateBefore, stateAfter, elapsedMs, samples, before, after, statsBefore, statsAfter,
-          screenshotIdentical: before === after, errors};
+          screenshotIdentical: before === after, errors, fps, viewport};
 }
 
 // exact, in-page: share of canvas pixels that are not the declared background,
@@ -250,6 +260,10 @@ const good = await measure(browser, path.join(FIX, 'good.html'), {samplePoints: 
 const broken = await measure(browser, path.join(FIX, 'broken.html'), {samplePoints: [[100, 40], [100, 120]]});
 const hung = await measure(browser, path.join(FIX, 'hung.html'), {samplePoints: [[100, 100]]});
 const straddle = await measure(browser, path.join(FIX, 'straddle.html'), {samplePoints: [[100, 100]]});
+const short = await measure(browser, path.join(FIX, 'good.html'), {samplePoints: [[100, 40]], viewport: {width: 390, height: 200}});
+const slow = await measure(browser, path.join(FIX, 'slow-control.html'), {samplePoints: [[100, 100]]});
+const blankThrottled = await measure(browser, path.join(FIX, 'blank-control.html'), {tap: false, throttle: 20});
+const goodThrottled = await measure(browser, path.join(FIX, 'good.html'), {samplePoints: [[100, 40]], throttle: 20});
 await browser.close();
 server.close();
 
@@ -288,6 +302,19 @@ const records = {
   'record:revert claim, HEAD still holds the change': {
     revert: {headHash: sha(path.join(FIX, 'good.html')), changedHash: sha(path.join(FIX, 'good.html'))}
   },
+  'fixture:threshold taller than the viewport': {
+    threshold: {w: 320, h: 320, maxW: 390, maxH: 390},
+    viewport: {w: short.viewport.width, h: short.viewport.height}
+  },
+  'fixture:a page copied onto itself': {
+    baselineSha: sha(path.join(FIX, 'good.html')), candidateSha: sha(path.join(FIX, 'copy-of-good.html'))
+  },
+  'fixture:control page heavier than the target': {
+    perf: {controlFps: slow.fps, targetFps: good.fps}
+  },
+  'fixture:real instrument ceiling (20x CPU throttle)': {
+    perf: {controlFps: blankThrottled.fps, targetFps: goodThrottled.fps}
+  },
   'fixture:hung (no transition)': {
     samples: hung.samples,
     frames: [{name: 'after', nonBgPct: hung.statsAfter.nonBgPct}],
@@ -313,9 +340,13 @@ for (const d of detectors) {
   if (!selfOk) console.log('  ! self-test: ' + self.detail);
 }
 
-const neverApplied = detectors.filter(d => !Object.values(records).some(r => d.run(r).verdict !== 'N/A'));
-console.log('\ndetectors with no live fixture here: ' + (neverApplied.length ? neverApplied.map(d => d.id).join(', ') : 'none'));
-console.log('  (their known-bad record proves they fire; nothing in this run proves they apply)');
+// A detector that ran and returned CLEAN has not been shown to work: it has been shown
+// to stay quiet. Only a CAUGHT on a real artifact counts as fired. This distinction is
+// the whole point of the exercise, so the run reports it rather than counting 'applied'.
+const firedLive = detectors.filter(d => Object.values(records).some(r => d.run(r).verdict === 'CAUGHT'));
+const neverFired = detectors.filter(d => !firedLive.includes(d));
+console.log('\ndetectors that fired on a real artifact: ' + firedLive.length + ' of ' + detectors.length);
+console.log('never fired outside their known-bad record: ' + (neverFired.length ? neverFired.map(d => d.id).join(', ') : 'none'));
 console.log('verdict: ' + (failures ? failures + ' detector(s) failed their own known-bad case' : 'all ten detectors fire on a known-bad record'));
 console.log('note: hits on the fixtures are the point. A detector that reports no hits anywhere is a detector nobody has proved can fire.');
 process.exit(failures ? 1 : 0);
