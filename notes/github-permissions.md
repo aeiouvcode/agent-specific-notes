@@ -38,3 +38,11 @@
 - **Root cause:** The description is composed from the work rather than from the repository. Nobody runs the count because the bundle is already built.
 - **Fix:** Ask for the numbers from the repository - `git rev-list --count A..B`, `git diff --name-status` - and check them against the range actually being applied. A count that disagrees is a reason to look harder at the bundle, not to distrust it by default.
 - **Rule:** When a bundle arrives, the sender's count is a claim about the range it names. Count the range yourself before applying it, and report a mismatch instead of reconciling it silently.
+
+## A range-cut bundle advertises a ref name, never the sha you asked for
+
+- **Mistake:** Cutting a bundle with `git bundle create out.bundle <sha>..<sha>` and assuming the receiving side can fetch `refs/heads/main` from it, or that the bundle carries the sha itself.
+- **Symptom:** The bundle verifies, lists its refs, and the fetch still fails with "couldn't find remote ref refs/heads/main" - because the ref it advertises is `HEAD`, or a temporary tag. A range whose right side is a raw sha refuses as empty, since git needs a ref name to write into the bundle.
+- **Root cause:** A bundle records refs, and a range with a bare sha at its right end gives git no name to record. Whatever name the cutting side used - `HEAD`, or a throwaway tag - is the name the receiving side must fetch.
+- **Fix:** Read `git bundle list-heads` before fetching and use the name it prints: `git fetch <bundle> HEAD:refs/heads/main`, or `git fetch <bundle> refs/tags/<tmp>:refs/heads/main`. The tag exists only inside the bundle; there is nothing to delete afterwards.
+- **Rule:** Fetch the ref the bundle advertises, not the ref you expect. `list-heads` is one line and it turns a puzzling fetch failure into a copy-paste.
