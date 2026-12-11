@@ -88,29 +88,36 @@ sections are a result too. This section is the part that stops the next ten.
 ## This harness against its own rule
 
 `tools/critic-instrument-check` in `aeiouvcode/agent-specific-notes` (commit `1fd3b0c`) runs ten
-detectors, each with a known-bad record it must fire on. Ten of ten fire on their known-bad record.
-Eight of ten fire on a live artifact: D1 dead axis, D2 off-palette and straddled sample box, D3
-blank frame, D4 unsatisfiable threshold, D5 baseline equal to candidate, D6 instrument bottleneck,
-D7 elapsed time with no state transition, D10 phantom revert.
+detectors, each with a known-bad record it must fire on. What follows is in the order it happened,
+because the order is the lesson.
 
-Two have never fired outside their known-bad record, and that is the right answer rather than a
-gap. **D8 (an overall score averaging away a weak axis) and D9 (numbers from more than one
-artifact in one report) read a report, not a page.** Their known-bad record is the complete test;
-a fixture page would prove nothing extra.
+**First, the harness failed the rule it was written to enforce.** It printed "no live fixture" for
+any detector that returned anything other than N/A, so a detector that ran and stayed quiet was
+counted as proof that it worked. A quiet CLEAN is the absence of a finding, not a demonstration
+that a finding was possible. That is the same defect as the ten above, inside the instrument that
+was auditing them: the run reported one outcome and was read as the other. It now counts only a
+CAUGHT on a real artifact as fired, and prints by name the detectors that never fired.
 
-One branch is unproven: **D6's "target pinned at a genuinely low ceiling"**. The live case proves
-the other branch, where a control page is heavier than the target and the detector correctly says
-the control was not a ceiling. A 20x CPU throttle in this environment still leaves both pages above
-30 fps, so the true instrument-limited case rests on its known-bad record alone.
+**Then the controls corrected the instrument, which is what a control is for.** Three fixtures were
+added to give D4, D5 and D6 live cases. Building them caught a defect in D6 itself: its rule treated
+any slow control page as a slow instrument, so a deliberately heavy control would have convicted a
+healthy page of being slow. The rule now requires the target to sit at the ceiling rather than
+merely under it. The control did not confirm the detector. It changed the rule.
 
-The harness failed its own rule first, and the failure is worth recording. The run used to print
-"no live fixture" for any detector that returned anything other than N/A, which counted a quiet
-CLEAN as proof that the detector worked. It now counts only a CAUGHT on a real artifact as fired,
-because a detector that has only ever stayed silent is unproven by exactly the standard it applies
-to everything else. Three fixtures were added to give D4, D5 and D6 live cases, and building them
-caught a defect in D6 itself: the original rule treated any slow control as a slow instrument, so
-a deliberately heavy control page would have convicted a healthy page of being slow. The rule now
-requires the target to sit at the ceiling, not merely under it.
+Current state: ten of ten detectors fire on their known-bad record. Eight fire on a live artifact:
+D1 dead axis, D2 off-palette and straddled sample box, D3 blank frame, D4 unsatisfiable threshold,
+D5 baseline equal to candidate, D6 instrument bottleneck, D7 elapsed time with no state transition,
+D10 phantom revert.
+
+**Two detectors are exempt by argument, not by omission.** D8 (an overall score averaging away a
+weak axis) and D9 (numbers from more than one artifact in one report) read a report, not a page.
+Their known-bad record is the complete test of them; a fixture page would prove nothing extra.
+They are unproven against live artifacts on purpose.
+
+**One branch is a genuine gap.** D6's "target pinned at a genuinely low ceiling" has no live case.
+The live case proves the other branch. A 20x CPU throttle in this environment still leaves both
+pages above 30 fps, so the true instrument-limited branch rests on its known-bad record alone. The
+fix is a slower instrument, not a better fixture, and it has not been done.
 
 ---
 
@@ -306,9 +313,23 @@ Result: none found.
 - 2,711 commits, 5,196 blobs read of 5,196 in history, 1.74 GB of blob content. Zero blobs were filtered out by the 1 MB limit, so nothing in any history was skipped for size.
 - Zero hits on all 15 patterns and both shape rules, across every commit of every repo.
 - Filename rule (`.env`, keys files, `secret`, `credential`, vault exports, `id_rsa`, `.pem`, `.pfx`, `.p12`, `.npmrc`, `.netrc`, `.git-credentials`): 2 matches, both benign on inspection. `agent-specific-notes/notes/secret-handling.md` is a note about handling secrets; `relay-agent/prepush-secret-scan.sh` is a pre-push scanner.
-- 510 object entries in the fleet history carry a binary extension (images, fonts, wasm, packed game assets). Blobs whose first 4 KB contain a NUL byte were skipped for the text patterns, so a credential embedded in a binary asset would not be found by these rules.
 
-Per repo:
+What this cannot see, stated as prominently as the result, because a zero across 67 repos is only
+as good as the statement of its blind spots:
+
+1. **Binary content is not scanned.** Blobs whose first 4 KB contain a NUL byte were skipped for the
+   text patterns. 510 object entries in the fleet history carry a binary extension: images, fonts,
+   wasm modules, packed Godot assets. A credential embedded inside one of those would not be found
+   by these rules. This is the largest hole in the history pass.
+2. **The pattern list is finite.** 15 named patterns plus two shape rules. A credential in a format
+   nobody has named, or one assembled from parts, passes.
+3. **A secret that was never committed is out of scope.** Only what entered git can be found here.
+4. **Private repositories are out of scope.** All 67 are public. A private repo would need its own
+   credential and its own scan.
+5. **Deletion does not remove a blob from history, which is why this pass works at all.** The
+   corollary is that a rewrite or a force-push before this scan could have removed the evidence.
+
+Per repo, so that every zero shows what it read:
 
 | repo | in fleet list | commits | blobs read | blobs in history | hits |
 |---|---|---|---|---|---|
