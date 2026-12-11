@@ -67,7 +67,7 @@ An instrument that cannot return the failing answer is worse than no instrument,
 
 It was the most repeated failure of this week: seven instances, seven lanes, seven different media. In each one the lane built a better instrument afterwards, and the recovery took the same shape every time, which is why it is worth writing down once instead of seven times.
 
-### Seven cases
+### Eight cases
 
 **Frame zero, the mute hold.** An early-feedback check counted pixels changed against a rain field that changes every frame. It reported +14 percent at 200 ms and called it "not mute, not loud". A rim that draws nothing and a rim that draws perfectly both produce a number above zero, because the rain moves. Re-measured by hue instead - reddish pixels in a cloak band the cape does not reach and rain cannot satisfy - the answer was 0 at 133, 175 and 219 ms, and never above 1.16:1 across the whole hold. The acknowledgment did not exist, and the first instrument had said it did.
 
