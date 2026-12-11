@@ -99,6 +99,18 @@ disagreed with the expectation, which is the tell - two independent implementati
 your arithmetic means your arithmetic is the outlier. Corrected construction: 30 cases, 0 wrong on
 both builds.
 
+## A defect that only exists above a magnitude
+
+A correctly built family over the wrong range looks exactly like a clean result. The credit-card
+page's ACT/365 boundary is real only above roughly Rs 4,800 of balance: at Rs 0.91 to Rs 456 the
+float lands on or above the midpoint every time, and the defect does not exist. Four probes missed
+it for that reason, none of them badly built. The tell is the smallest failing case - Rs 4,836.25
+here - and the fact that nothing below the threshold fails at all.
+
+Practical rule: when a family comes back clean, say what range of magnitudes it covered and pick
+the next sample at the top of the plausible range, not in the middle of the convenient one. Money
+pages get large balances; a generator that only draws small ones is testing a page nobody uses.
+
 ## Trap, paid for once
 
 A midpoint battery must use even denominators. A value of the form (odd)/2 needs an even
