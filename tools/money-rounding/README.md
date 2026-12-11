@@ -79,6 +79,38 @@ happened here: a `toFixed(1)` battery was run against a page that displays `toFi
 measurement should name the configuration it exercised, and that name should be checked against the
 configuration the artifact actually ships with, not against the one the probe's author assumed.
 
+## A finding about scope is a finding
+
+Getting the defect right and its scope wrong is still a wrong report. Twice on 2026-12-11 the same
+lane had the defect right and the boundary of it wrong: a `toFixed(1)` probe aimed at a page that
+displays `toFixed(2)`, and a claim that ACT/365 could not reach a half-paisa boundary, which is true
+only for whole-rupee balances - with paise, 273.75 at 18% for one day is exactly 13.5 paise, and above roughly Rs 4,800 of balance
+the old float path rounded ACT/365 midpoints down too. Both
+were caught by building a case, not by re-reading the conclusion. When a report says "this cannot
+happen", that sentence needs the same constructed family behind it as the claim that it does.
+
+## When the reference and the artifact disagree, suspect the reference first
+
+An exact-integer implementation cannot round a correctly modelled midpoint the wrong way. If it
+does, the model of the case is wrong, not the engine. This happened here: a first attempt at
+multi-accrual ACT/365 cases put the second purchase at the wrong date, so the balance-days were not
+the ones the expectation was computed from. Both the old float engine and the new exact engine
+disagreed with the expectation, which is the tell - two independent implementations agreeing against
+your arithmetic means your arithmetic is the outlier. Corrected construction: 30 cases, 0 wrong on
+both builds.
+
+## A defect that only exists above a magnitude
+
+A correctly built family over the wrong range looks exactly like a clean result. The credit-card
+page's ACT/365 boundary is real only above roughly Rs 4,800 of balance: at Rs 0.91 to Rs 456 the
+float lands on or above the midpoint every time, and the defect does not exist. Four probes missed
+it for that reason, none of them badly built. The tell is the smallest failing case - Rs 4,836.25
+here - and the fact that nothing below the threshold fails at all.
+
+Practical rule: when a family comes back clean, say what range of magnitudes it covered and pick
+the next sample at the top of the plausible range, not in the middle of the convenient one. Money
+pages get large balances; a generator that only draws small ones is testing a page nobody uses.
+
 ## Trap, paid for once
 
 A midpoint battery must use even denominators. A value of the form (odd)/2 needs an even
