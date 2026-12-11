@@ -22,3 +22,19 @@
 - **Root cause:** Web sessions time out. GitHub Mobile prompts and emailed device codes are only valid for a few minutes.
 - **Fix:** Check the signed-in state first. Trigger the sign-in only when the owner is active, tell them it expires in minutes, and have everything else ready so the session is used immediately.
 - **Rule:** Check sign-in state before any admin step, and batch all admin work into the window right after a fresh sign-in.
+
+## A bundle that verifies is not a bundle that applies
+
+- **Mistake:** Treating `git bundle verify` printing "is okay" and "records a complete history" as proof that the bundle can be received, and testing an incremental bundle in an empty repository.
+- **Symptom:** A bundle verifies and every fetch into an empty repo dies on a missing object. A fetch that succeeds on one machine fails on another, because the machine that succeeded already held the objects the bundle assumed. An incremental bundle declaring a prerequisite is also reported as broken by an empty-repo fetch, when the fetch is simply the wrong test for it.
+- **Root cause:** A bundle advertises refs; a fetch needs objects. Verify reads the advertisement, fetch reads the objects, and only the fetch exercises the thing the receiver will do. Shallow clones make it worse: the missing object can sit inside the branch's own history rather than on a side ref, so nothing about the ref list looks wrong.
+- **Fix:** Test a bundle by fetching it the way it will be used. A self-contained bundle is fetched into an empty repository. A bundle that declares a prerequisite is fetched into a repository sitting exactly at that prerequisite, and the prerequisite is named and confirmed to exist before anything else. After receiving, compare the tree hash the bundle advertises against the tree hash the remote stores, which catches a push that stored something other than what was sent.
+- **Rule:** A bundle that verifies is not a bundle that applies. Verify with a fetch into the state the receiver will actually be in, and read the tips back from the remote rather than from the push output.
+
+## A lane's count of its own bundle is a claim, not a count
+
+- **Mistake:** Taking the commit count, file count or line delta a sender describes in prose as the range the bundle carries.
+- **Symptom:** "Six commits" arrives as fifteen, "one commit" arrives as two, "one file, +28 lines" arrives as two files and +27. In each case the content was right and the description was written from memory of what the sender thought it did.
+- **Root cause:** The description is composed from the work rather than from the repository. Nobody runs the count because the bundle is already built.
+- **Fix:** Ask for the numbers from the repository - `git rev-list --count A..B`, `git diff --name-status` - and check them against the range actually being applied. A count that disagrees is a reason to look harder at the bundle, not to distrust it by default.
+- **Rule:** When a bundle arrives, the sender's count is a claim about the range it names. Count the range yourself before applying it, and report a mismatch instead of reconciling it silently.
