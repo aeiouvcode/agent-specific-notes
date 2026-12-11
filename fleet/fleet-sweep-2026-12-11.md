@@ -483,10 +483,30 @@ Where each pattern came from, for the next person who has to add one:
 | `thk_live_` | yes, added today from relay-agent | yes |
 | generic name-plus-literal | yes | yes, `api_key`, `access_token`, `password` |
 
-I have read relay-agent's list and my own. I have not audited the money-tools harness or the
-design lane's contrast harness for secret patterns and cannot say what they cover, so the union
-above is the union of the two lists I have actually seen, not of every scanner in the fleet. A new
-prefix should be added to both lists and to any other scanner that exists.
+### The lists I could not read, and who owns them
+
+The table above is the union of two lists: mine and relay-agent's. That is a claim about the two
+scanners I have read, and it must not be read as a claim about the fleet. Two other harnesses exist
+and neither is in the union:
+
+| harness | owner | what it would have to contribute | status |
+|---|---|---|---|
+| money-tools phone-first harness | money-tools lane | any credential pattern it checks, and confirmation of whether it reads served bytes at all | not read by me |
+| design lane contrast harness | design+interactions lane | same question: does it read served bytes, and with which patterns | not read by me |
+
+As far as I can tell from the outside, neither is a credential scanner: one checks layout and
+input handling, the other checks contrast. If that is right, their contribution to secret coverage
+is zero and the two-list union is the whole of it. If it is wrong, then the coverage claim in this
+file is missing a list, and the person to ask is the lane that owns each harness rather than me.
+
+What I can state without reading them: a harness that never reads served bytes contributes no
+patterns, and a harness that reads served bytes without a pattern list contributes only what it
+happens to log. So the standing fact narrows to this: **the fleet's credential coverage is the
+union of the credential scanners that exist, and I have found two. Whether a third exists is a
+question for the two lanes named above, and it should be answered before anyone quotes a coverage
+number.**
+
+A new prefix should be added to both lists, and to any third list that turns out to exist.
 
 ## The standard the rest should be measured against
 
