@@ -79,6 +79,25 @@ happened here: a `toFixed(1)` battery was run against a page that displays `toFi
 measurement should name the configuration it exercised, and that name should be checked against the
 configuration the artifact actually ships with, not against the one the probe's author assumed.
 
+## A finding about scope is a finding
+
+Getting the defect right and its scope wrong is still a wrong report. Twice on 2026-12-11 the same
+lane had the defect right and the boundary of it wrong: a `toFixed(1)` probe aimed at a page that
+displays `toFixed(2)`, and a claim that ACT/365 could not reach a half-paisa boundary, which is true
+only for whole-rupee balances - with paise, 273.75 at 18% for one day is exactly 13.5 paise. Both
+were caught by building a case, not by re-reading the conclusion. When a report says "this cannot
+happen", that sentence needs the same constructed family behind it as the claim that it does.
+
+## When the reference and the artifact disagree, suspect the reference first
+
+An exact-integer implementation cannot round a correctly modelled midpoint the wrong way. If it
+does, the model of the case is wrong, not the engine. This happened here: a first attempt at
+multi-accrual ACT/365 cases put the second purchase at the wrong date, so the balance-days were not
+the ones the expectation was computed from. Both the old float engine and the new exact engine
+disagreed with the expectation, which is the tell - two independent implementations agreeing against
+your arithmetic means your arithmetic is the outlier. Corrected construction: 30 cases, 0 wrong on
+both builds.
+
 ## Trap, paid for once
 
 A midpoint battery must use even denominators. A value of the form (odd)/2 needs an even
