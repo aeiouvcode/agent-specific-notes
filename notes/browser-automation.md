@@ -31,3 +31,11 @@
 - **Root cause:** Enter selects the highlighted suggestion. A delimiter character can also stay in the input and prefix the next token.
 - **Fix:** Commit each tag with its delimiter, clear any leftover character, and read the resulting tokens back before saving.
 - **Rule:** After filling any autocomplete or token field, read the final value back before submitting.
+
+## A killed probe leaves its browser running, and the next measurement is wrong
+
+- **Mistake:** Timing a page in a puppeteer probe while a browser left over from an earlier, killed probe was still alive on the box.
+- **Symptom:** No error and no crash. The same page measured 0.9 to 9.5 s beside the leftover browser and 5.6 to 6.0 s in seven of eight runs on a quiet box, so the wall-clock number was wrong by up to a factor of four and silently poisoned whatever ran next.
+- **Root cause:** A tool timeout kills the node probe, not the browser it launched. That browser's swiftshader GPU process keeps spinning on its own; one was found alive 2 h 21 min later at 72 percent of a core.
+- **Fix:** [tools/chrome-guard.cjs](../tools/chrome-guard.cjs) lists this box's tooling browsers with pid and uptime and refuses to run while one is alive. It names a Chrome that is not this box's tooling separately and warns without assuming it is harmless, and `--allow-busy` overrides while printing that the numbers are contaminated, so the contamination travels with the number.
+- **Rule:** Require the guard before the first measurement in any browser probe - `require('./tools/chrome-guard.cjs').guard()` - and treat a refusal as a real finding about the box, not an obstacle to route around.
