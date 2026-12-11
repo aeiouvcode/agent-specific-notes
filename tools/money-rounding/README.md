@@ -51,6 +51,34 @@ Fetch the set first:
       curl -sS -o "$p.html" "https://aeiouvcode.github.io/micro-tools/$p.html"
     done
 
+## domcheck.mjs - the rendered page
+
+    node domcheck.mjs <page path or URL> '{"apr":36,"statement":"2026-11-02","rows":[{"date":"2026-11-01","amount":1000,"kind":"purchase"}]}'
+
+Renders a case in Chrome headless at 390x844 and reads back the headline, the lines table and the
+readings table. Needs `puppeteer-core` resolvable from the working directory (it is at /tmp/judge
+on the audit box) and `/usr/bin/google-chrome`.
+
+Use it whenever a number on screen is the claim. A function's return value is not what a reader
+sees, and a row that only renders when it is non-zero cannot be seen in the function's output at
+all. On 2026-12-11 this caught a rendered Rs 1.27 where half-up is 1.28, which no one can wave away
+as an internal representation detail.
+
+## Why a family and not a case
+
+Four times on 2026-12-11 a single hand-picked case agreed with the artifact while a constructed
+family disagreed. The sharpest one: 2,135 for one day at 36% is exactly 2.135, but the computed
+float is 2.1350000000000002, so it lands above the midpoint and rounds up correctly. A hand-built
+case was right, the page was wrong, and stopping at that case would have reported a defective page
+clean. Build the family; treat one case as a smoke test, never as evidence.
+
+## Name the configuration the probe exercised
+
+A probe that tests a precision the page does not use measures a page that does not exist. This
+happened here: a `toFixed(1)` battery was run against a page that displays `toFixed(2)`. Every
+measurement should name the configuration it exercised, and that name should be checked against the
+configuration the artifact actually ships with, not against the one the probe's author assumed.
+
 ## Trap, paid for once
 
 A midpoint battery must use even denominators. A value of the form (odd)/2 needs an even
