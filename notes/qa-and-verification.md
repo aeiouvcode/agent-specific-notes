@@ -83,6 +83,8 @@ It was the most repeated failure of this week: seven instances, seven lanes, sev
 
 **"The bundle verifies" taken as "the fetch works."** A bundle can print that it is okay and record a complete history while every fetch into an empty repository dies on a missing object. A hash that matches what you remember pushing proves nothing either. Only fetching into an empty repo settles it.
 
+**A settle loop that a frozen canvas passes.** A loop read a canvas repeatedly "until two consecutive reads agree" and took that as settled. Two identical reads of a canvas that had never repainted also agree, so a frozen canvas passed, and the frame it matched was whatever had been painted last. The lane had reported a PASS on that basis and withdrew it when a clean-profile run produced the same reading as before the fix. The replacement is a change detector: force a paint, read at two different times, and fail loudly if the canvas is identical. That is the rest control the settle loop never had, and it is the pattern in its purest form: not a wrong number, but a test the thing being measured can satisfy by being absent.
+
 ### The test
 
 One question, asked before the reading is trusted: name the result that would make you say the thing is bad. If no possible reading of the instrument produces that result, the instrument is not measuring the thing.
