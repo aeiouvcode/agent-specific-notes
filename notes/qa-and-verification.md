@@ -102,3 +102,19 @@ A check that shares the defect of the thing it checks proves nothing. Two oracle
 - **Rule:** Before trusting a reading, name the result that would make you call the thing bad. If the instrument cannot produce that result, replace the instrument, not the target.
 
 See also: [A number that cannot tell success from a broken instrument](#a-number-that-cannot-tell-success-from-a-broken-instrument) above, and [Prove the metric can fail before trusting a pass](#prove-the-metric-can-fail-before-trusting-a-pass).
+
+## A change can disable the branch it was never near
+
+You fix something by moving a variable, and that variable was also the gate on a branch somewhere else. The branch stops running. The code that made the old behaviour true is still there and still reads correctly, and nothing in the diff looks wrong, because the two pieces of code never touched each other's lines.
+
+Three cases in one day, in two projects.
+
+**The acknowledgment that switched off the arrival.** A rim was given its own phase variable, which settles at .55 for the whole hold, to fix a mute first quarter-second. A separate branch - the red-to-cream arrival, the best moment in the piece - was guarded on `ackA <= .15`. .55 is never <= .15, so the arrival never ran. Cream pixels in the figure at full charge went from 140 to 0. The comment inside the dead branch still said "the arrival stays distinguishable at full charge", and it was describing code that could no longer execute.
+
+**The floor that changed nothing.** One round earlier, raising a floor on the rim's alpha had no effect at all, because the whole rim block was also gated on `f > .02 || chg > .01`, where `f` is a freeze factor that starts at zero. Two gates doing the same job; fixing the one that showed in the numbers left the other one shutting the branch.
+
+**The degenerate sky.** Hiding panels to isolate a chapter set their `offsetHeight` to 0, and the scene was computed as `scrollY / panels[0].offsetHeight`. Every isolated frame rendered the same degenerate sky, which read as a stable measurement rather than as a broken one.
+
+**The check, and it is cheap:** when you change a condition or a variable, list every branch that condition now gates, and re-measure each of them in the same session, including the ones you did not intend to touch. In the first case that is one grep for the variable and one four-second counter run.
+
+- **Rule:** Measure the thing you did not change, on the bytes you just produced, before calling the round done. A comment describing a property is not evidence the property holds: it was true when written and became a description of unreachable code, and only measuring the property on the new bytes catches that.
