@@ -121,4 +121,7 @@ round correctly. The bug was in the generator, not the pages.
 
 ## Results
 
-`results-2026-12-11.md` - the first pass across all 20 micro-tools money pages, with byte checks.
+`results-2026-12-11.md` - the 21 micro-tools money pages as they stand at 12:48 IST, one row per
+page and probe with its exact-midpoint count, the four defects and what each fix was, the ACT/365
+corrected scope, and a chronology of the first pass and the intermediate states. Current state
+first: a results file that opens with a stale table gets quoted stale.
