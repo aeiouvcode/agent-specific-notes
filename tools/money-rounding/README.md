@@ -84,7 +84,8 @@ configuration the artifact actually ships with, not against the one the probe's 
 Getting the defect right and its scope wrong is still a wrong report. Twice on 2026-12-11 the same
 lane had the defect right and the boundary of it wrong: a `toFixed(1)` probe aimed at a page that
 displays `toFixed(2)`, and a claim that ACT/365 could not reach a half-paisa boundary, which is true
-only for whole-rupee balances - with paise, 273.75 at 18% for one day is exactly 13.5 paise. Both
+only for whole-rupee balances - with paise, 273.75 at 18% for one day is exactly 13.5 paise, and above roughly Rs 4,800 of balance
+the old float path rounded ACT/365 midpoints down too. Both
 were caught by building a case, not by re-reading the conclusion. When a report says "this cannot
 happen", that sentence needs the same constructed family behind it as the claim that it does.
 
