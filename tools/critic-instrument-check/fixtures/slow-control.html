@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;background:#FBF6EE}</style></head>
+<body><canvas id=c width=200 height=200></canvas>
+<script>
+// a control page that is deliberately slow. Its purpose is to establish the
+// instrument's own ceiling in the same session as the page under test: if this
+// control is also slow, a slow reading from the real page says nothing about it.
+const g=document.getElementById('c').getContext('2d');
+let t=0;
+function burn(ms){const e=performance.now()+ms;while(performance.now()<e){Math.sqrt(Math.random());}}
+function frame(){burn(120);g.fillStyle='#C0462F';g.fillRect(0,0,200,200);t++;requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+window.__frames=()=>t;
+</script></body></html>

@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;background:#FBF6EE}canvas{display:block}#s{margin:8px;font:14px system-ui}</style></head>
+<body><canvas id=c width=200 height=200></canvas><div id=s>idle</div><button id=b>tap</button>
+<script>
+const g=document.getElementById('c').getContext('2d');
+g.fillStyle='#FBF6EE';g.fillRect(0,0,200,200);
+g.strokeStyle='#5B4535';g.lineWidth=6;g.beginPath();g.moveTo(40,40);g.lineTo(160,40);g.stroke();
+g.strokeStyle='#C0462F';g.lineWidth=6;g.beginPath();g.moveTo(40,120);g.lineTo(160,120);g.stroke();
+document.getElementById('b').onclick=()=>{document.getElementById('s').textContent='played'};
+</script></body></html>
