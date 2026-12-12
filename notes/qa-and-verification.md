@@ -2,6 +2,8 @@
 
 ## Shipping without looking at the live build
 
+See [instrument defects](instrument-defects.md), entry 30, for the corresponding evidence-label failure mode.
+
 - **Mistake:** Reporting a build as done based on code, DOM state or a successful export, without looking at it.
 - **Symptom:** The owner found broken touch controls, overlapping HUDs, blank canvases and clipped text that a single screenshot would have shown.
 - **Root cause:** Visual correctness can only be checked visually.
@@ -37,6 +39,8 @@
 
 ## Prove the metric can fail before trusting a pass
 
+Related cases are collected in [instrument defects](instrument-defects.md), entries 20, 24 and 25. This section remains the general procedure; the linked entries preserve distinct failure examples.
+
 - **Mistake:** Treating a single measurement as a result, and a passing check as proof that the check works.
 - **Symptom:** A difference reported between two runs that was smaller than the instrument's own run-to-run variation; a test that would have passed anything put in front of it.
 - **Root cause:** The measurement's resolution was never established, and the check was never shown to fail on a known-bad input.
@@ -44,6 +48,8 @@
 - **Rule:** Before trusting a pass, prove the metric can fail, and establish the instrument's own noise floor before diffing two runs.
 
 ## A number that cannot tell success from a broken instrument
+
+Related cases are collected in [instrument defects](instrument-defects.md), entries 4, 15, 17, 23 and 25. This section remains the general test for ambiguous readings; the linked entries preserve distinct failure examples.
 
 - **Mistake:** Reporting a measurement without asking what else could have produced the same number.
 - **Symptom:** A pixel diff of 0% between two frames that never rendered; a frame rate of 2.5 fps on a page that was fine; a revert that reported success and changed nothing; an axis that scored a blank page the same as a working one.
@@ -62,6 +68,8 @@ See also: [working-protocol.md](working-protocol.md) for naming where a verifica
 - **Rule:** A rule with no enforcement point is a note. When writing one, either change the thing that will apply it, or state plainly that it is advisory.
 
 ## The instrument that cannot fail
+
+See [instrument defects](instrument-defects.md), entries 1, 2, 7, 8, 10, 12, 13, 24, 29 and 33, for related cases where the probe or fixture could not distinguish the intended result.
 
 An instrument that cannot return the failing answer is worse than no instrument, because it still reports a number and the number looks like evidence. This is not a wrong measurement. It is a measurement whose every possible reading is consistent with success, so the thing being measured can be absent, broken or inert and the reading comes out the same.
 
