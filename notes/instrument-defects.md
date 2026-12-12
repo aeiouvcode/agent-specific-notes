@@ -8,7 +8,7 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 79 entries, 79 Rule lines, 25 standing rules, 561 lines.
+> This file: 80 entries, 80 Rule lines, 25 standing rules, 571 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
@@ -188,6 +188,8 @@ A marked region blended into its background and read as leftover track. Measurin
 
 Several contrast values were reported without naming their comparison surfaces. Each ratio was individually correct, but readers could not tell which background or adjacent feature it described.
 
+A rider on preprocessed statistics: a value that depends on a preprocessing step the reader will not know about is a number that will be misread - someone will compare a band-passed 0.0114 against their own plain standard deviation of 0.11 and conclude the field is uniform. A gate's own output has to say that its measure is band-passed and therefore not comparable to a plain standard deviation.
+
 **Rule:** a ratio names both sides or it is not a measurement. "Band vs page: 1.53" is checkable; "band: 1.70" invites the reader to assume the wrong denominator.
 
 ## 28. A verification string taken from the commit rather than the artifact
@@ -260,7 +262,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Forty-five more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Forty-six more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 ## 39. A filter applied to one input of a compound expression
 
 A composite term was filtered at one input while the other input kept the unfiltered value. Removing the filter from the direction moved the measured result from 20.6 to 16.6; removing it from the weight as well took it to 2.1. One of the two inputs had been carrying the defect for both.
@@ -499,6 +501,8 @@ The fix separated the two classes by 5x: fine-scale contrast, the standard devia
 
 A rider on the clause itself: proposed at a mid-band threshold of 0.005 it would pass the shipped frame at 0.0114 and miss its weakest region entirely, which read 0.0037 on the near band. A threshold validated on the band where the build is strong certifies the band that needs no help; test a new clause on the region you already know is weakest.
 
+A tally now that the night is over: three instances of a plain standard deviation failing where a band-pass succeeded - blind to blur at mid band, blind to detail at near band, and blind to a structural change behind a depth gradient. The plain standard deviation has never been the right measure for any of them.
+
 **Rule:** the property that distinguishes two classes may live at a different spatial scale from the one the statistic integrates over. Blurring destroys fine detail first, so a coarse statistic is the least sensitive possible measure of blur - not merely weak, but systematically blind to the defect it is asked to detect. When a statistic fails to separate two visibly different classes, ask at what scale they differ and measure there. A coarse statistic is a low-pass filter applied to the evidence, and it will always under-report a defect that is itself high-frequency: smoothing, aliasing, resampling, compression and dithering all have their signature at the fine end, so any gate meant to catch them must integrate over a band that contains the signature.
 
 ## 74. The top statistic is satisfiable by destroying the thing it measures
@@ -544,6 +548,12 @@ The second half is the reason this deserves its own entry: the lane had just spe
 Under a leak mutant the ATP counter returned NaN, because the resting state diverged. The row fails, correctly, but a mutant that breaks the model entirely and a mutant that shifts a parameter both read as "caught". The first says the mutant is too destructive to be informative; the second says the model is sensitive there.
 
 **Rule:** give a non-finite result its own status. A NaN, an infinity or a divergence is not a caught mutant and not a wrong value - it is evidence that the case was outside the model's domain, and folding it into the pass or the fail count loses the distinction that tells you whether the mutant or the model is the thing being measured.
+
+## 80. A global statistic on a non-stationary field measures the gradient, not the structure
+
+The lane needed to know whether the near band's fine structure was lighting or a colour field. It forced the normal flat and the fine structure fell 73 per cent - 0.0037 to 0.0010 on the band-pass measure, with the contour map visibly gone from the frame. The plain standard deviation over the same band read 0.1127 before and 0.1130 after: it saw nothing, because it is dominated by the depth colour gradient, which flattening a normal does not touch. The change that removed three quarters of the visible structure moved the plain standard deviation by 0.27 per cent. The statistic is not weak; it is measuring the trend.
+
+**Rule:** before trusting a global statistic on a field that is not stationary, ask what the largest source of variance is. On a rendered scene it is very often a gradient - depth, distance, lighting falloff - that has nothing to do with the property being tested. The fix is a band-pass, because it removes both the trend and the very fine noise and leaves the scale where the structure lives. This is distinct from a coarse statistic being blind to a high-frequency defect even though both fail the same way: a coarse statistic integrates the fine structure away, while a global statistic lets a large low-frequency trend dominate its variance. A band-pass answers both, which is why "what is the largest source of variance in this field" is the question to ask rather than "is my statistic fine-grained enough".
 
 ---
 
