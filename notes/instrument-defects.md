@@ -8,10 +8,14 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 80 entries, 80 Rule lines, 25 standing rules, 571 lines.
+> This file: 83 entries, 83 Rule lines, 26 standing rules, 598 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
+
+> **If you read only six, read these:** 81 (whose inclusion criterion is computed from the quantity it measures), 59 (samples somewhere the property is not), 24 (a probe that produces nothing), 20 (can pass with zero suites), 17 (a claim about the tree is not a claim about the URL), 60 (accept the wrong encoding).
+>
+> They are the ones that have cost the most to learn, and each one is a check that passes while the thing it measures is broken.
 
 # The instrument is the defect
 
@@ -188,7 +192,7 @@ A marked region blended into its background and read as leftover track. Measurin
 
 Several contrast values were reported without naming their comparison surfaces. Each ratio was individually correct, but readers could not tell which background or adjacent feature it described.
 
-A rider on preprocessed statistics: a value that depends on a preprocessing step the reader will not know about is a number that will be misread - someone will compare a band-passed 0.0114 against their own plain standard deviation of 0.11 and conclude the field is uniform. A gate's own output has to say that its measure is band-passed and therefore not comparable to a plain standard deviation.
+A rider on preprocessed statistics: a value that depends on a preprocessing step the reader will not know about is a number that will be misread - someone will compare a band-passed 0.0114 against their own plain standard deviation of 0.11 and conclude the field is uniform. A gate's own output has to say that its measure is band-passed and therefore not comparable to a plain standard deviation. And the same holds for a sample: a statistic computed over a filtered set must say what the filter was, because "p1 = 3.13" reads as a floor and can be a ceiling on the floor.
 
 **Rule:** a ratio names both sides or it is not a measurement. "Band vs page: 1.53" is checkable; "band: 1.70" invites the reader to assume the wrong denominator.
 
@@ -262,7 +266,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Forty-six more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Forty-nine more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 ## 39. A filter applied to one input of a compound expression
 
 A composite term was filtered at one input while the other input kept the unfiltered value. Removing the filter from the direction moved the measured result from 20.6 to 16.6; removing it from the weight as well took it to 2.1. One of the two inputs had been carrying the defect for both.
@@ -555,6 +559,32 @@ The lane needed to know whether the near band's fine structure was lighting or a
 
 **Rule:** before trusting a global statistic on a field that is not stationary, ask what the largest source of variance is. On a rendered scene it is very often a gradient - depth, distance, lighting falloff - that has nothing to do with the property being tested. The fix is a band-pass, because it removes both the trend and the very fine noise and leaves the scale where the structure lives. This is distinct from a coarse statistic being blind to a high-frequency defect even though both fail the same way: a coarse statistic integrates the fine structure away, while a global statistic lets a large low-frequency trend dominate its variance. A band-pass answers both, which is why "what is the largest source of variance in this field" is the question to ask rather than "is my statistic fine-grained enough".
 
+## 81. A measurement whose inclusion criterion is computed from the quantity it measures
+
+A contrast gate computes, for each pixel, the luminance difference between the text shown and the text hidden, and includes a pixel in the measurement only where that difference exceeds a floor: the mask is |L(on) - L(off)| > threshold. A pixel whose type has collapsed toward its background produces almost no difference when the text is hidden, so it is excluded. The pixels the metric exists to catch are the ones it removes from its own sample.
+
+On a known-bad page - pale text on a dark ground with a bright patch behind one letter - at the gate's own threshold of 0.40 the mask held 2,721 pixels, p1 read 14.95, and zero of the collapsed pixels were present. At a threshold of 0.10 the mask held 4,482 pixels, p1 read 1.66, and 984 collapsed pixels were present, 22 per cent of the mask. At its own setting the metric reported its best possible score for a word where a fifth of the type was effectively invisible.
+
+The calibration ramp is the tell: p1 reads 14.95, 9.22, 6.08, 3.85, 2.55 as the background rises, tracking the true ratio perfectly, and then reports MASK EMPTY. A measurement that tracks its subject exactly until the moment the subject becomes interesting, and then has no data, is censored rather than robust. The transition to nothing is the signature.
+
+**Rule:** any measurement that decides what to include using the quantity it is measuring is censored at the bottom, and it will report its best score for its worst input. The floor here is a luminance difference of 0.40, which for that type colour is about 1.74:1, so every pixel worse than 1.74:1 was structurally invisible to the metric built to find them. Define the inclusion set from something independent of the measured quantity: render the same text in the same layout in flat white-on-black, use that render's coverage as the mask, then measure the real render at those pixels whatever the answer is, including 1.0. That is a second implementation of the mask, which is the same move that found the defect in the first one - a second implementation of the thing that decides what counts is the only reliable way to find out whether the first is censoring.
+
+Two things to carry with it. A statistic computed over a filtered sample must say what the filter was, because "p1 = 3.13" reads as a floor and was actually a ceiling on the floor: every number this gate produced was an upper bound on legibility rather than a measurement of the worst pixels, and a cell reporting 3.13 could have been hiding pixels at 1.2. And when a mask or a filter is replaced, require the new one to be insensitive to its own threshold - run the same input at two settings and require agreement within a stated tolerance. A filter whose answer moves with its parameter is still doing work it should not.
+
+## 82. A check that has an unstated precondition, and fails for a reason unrelated to what it tests
+
+A conservation check cleared everything, ran fifteen mornings, and required the item count to come back the same. It is a good invariant and it had passed for weeks. Then the wood got denser. The check returned 215 instead of 216. The obvious reading - the reviewer's, and the lane's - was that a specific debris tile was now under a tree and could not regrow. The lane fixed that and the count stayed wrong, and got worse: nine missing rather than eight.
+
+The real cause: the debris seeding draws random tiles and skips ineligible ones, so removing wood tiles from the eligible set changes the sequence rather than restoring the count. The invariant was silently assuming that the map has enough eligible ground for the regrowth cap to reach the initial count within its try budget. A denser wood removed eligible ground and violated a precondition nobody had written down.
+
+**Rule:** a check that depends on a precondition must assert the precondition before it runs, and it must fail with a message about the precondition rather than about its own subject. Here the failure surfaced as a crop discrepancy - a statement about crops - when the actual problem was a statement about eligible ground, and two rounds of diagnosis went into the wrong object because the failure message named the right one. The general form is that a check with an unstated precondition does not merely fail: it fails informatively in the wrong direction, and the more specific and well-built the check, the more confidently its failure will be read as being about the thing it is named for. This conservation check was good enough that its 215 looked exactly like a conservation bug.
+
+## 83. A proof that covers less than the question must say what it does not cover
+
+A lane proved that no tree survives inside a bed rectangle, from the ordering of the soil pass after the tree passes, and then said plainly that a tree tile carries no ground record and so it could not prove every surviving tree is on grass. The proof was real, the limit was stated, and the reader knows exactly what they have.
+
+**Rule:** state the boundary of a proof in the same breath as the proof. An unqualified proof is read as covering the whole question, so a partial result stated without its limit is a stronger claim than the evidence supports - and the reader has no way to recover the limit later, because the reasoning that found it is not in the artifact.
+
 ---
 
 # Standing rules that came out of this
@@ -584,3 +614,4 @@ The lane needed to know whether the near band's fine structure was lighting or a
 23. **The frame overrules the metric.** When a clean measurement and a rendered frame disagree about a visual property, the metric is what is wrong. Report it in that order.
 24. **A gate that prints what it does not test is still a gate that passes.** Honesty about a hole does not close it; a lane that documents a hole instead of measuring a fix has done half the work.
 25. **Making a build reproducible is itself an audit.** An artifact that cannot be regenerated from its sources is an unaudited one, and the audit is free once the build exists.
+26. **When a check that passed for a long time starts failing after a change to the world rather than to the code, suspect the precondition before the mechanism.** A long green history is evidence that the check works, not evidence that its assumptions still hold.
