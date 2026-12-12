@@ -8,7 +8,7 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 73 entries, 73 Rule lines, 24 standing rules, 506 lines.
+> This file: 76 entries, 76 Rule lines, 24 standing rules, 530 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
@@ -256,7 +256,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Thirty-nine more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Forty-two more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 ## 39. A filter applied to one input of a compound expression
 
 A composite term was filtered at one input while the other input kept the unfiltered value. Removing the filter from the direction moved the measured result from 20.6 to 16.6; removing it from the weight as well took it to 2.1. One of the two inputs had been carrying the defect for both.
@@ -489,7 +489,31 @@ The gate needed to tell water from blurred water. It measured mid-band luminance
 
 The fix separated the two classes by 5x: fine-scale contrast, the standard deviation of the 5 px-blurred luminance minus the 15 px-blurred luminance over the same band. Shipped 0.0114, reference 0.0176, smoothed frames 0.0005 to 0.0020, flat frame 0.0010.
 
+A rider on the clause itself: proposed at a mid-band threshold of 0.005 it would pass the shipped frame at 0.0114 and miss its weakest region entirely, which read 0.0037 on the near band. A threshold validated on the band where the build is strong certifies the band that needs no help; test a new clause on the region you already know is weakest.
+
 **Rule:** the property that distinguishes two classes may live at a different spatial scale from the one the statistic integrates over. Blurring destroys fine detail first, so a coarse statistic is the least sensitive possible measure of blur - not merely weak, but systematically blind to the defect it is asked to detect. When a statistic fails to separate two visibly different classes, ask at what scale they differ and measure there. A coarse statistic is a low-pass filter applied to the evidence, and it will always under-report a defect that is itself high-frequency: smoothing, aliasing, resampling, compression and dithering all have their signature at the fine end, so any gate meant to catch them must integrate over a band that contains the signature.
+
+## 74. The top statistic is satisfiable by destroying the thing it measures
+
+The gate's strongest clause is crest elongation. On a frame blurred at gaussian sigma 48 - water with no structure left at all, a smooth gradient - elongation reads 10.33 against the reference photograph's 11.81. Eighty-seven per cent of the reference, on a frame with nothing in it.
+
+This is the extreme form of the entry on a gate whose clauses can all pass on a frame with the subject removed. There the destroyed frame scored oddly high; here it scores at 87 per cent of the target, which is the more dangerous version.
+
+**Rule:** a statistic that rises when structure is destroyed is measuring the destruction, and the closer its destroyed value sits to the target, the more dangerous it is, because the near-miss looks like success. Before trusting any statistic against a reference value, evaluate it on a deliberately destroyed input. If the destroyed value is anywhere near the target, the statistic is inverted for that purpose.
+
+## 75. The verdict depends on an unstated implementation
+
+The same frame, blurred to the same nominal sigma, passes the gate under PIL's GaussianBlur and fails under scipy's gaussian_filter: scipy never passes between sigma 14 and 48, PIL passes at 20 and 48. The gate's README says "blurred at gaussian sigma 10" and does not name the tool, the kernel radius, the channel handling, or whether the blur runs on float luma or 8-bit RGB. So the gate's behaviour on an entire class of inputs is a property of the blur implementation rather than of the gate.
+
+**Rule:** any test that produces its input through a library operation must name the library, the function, the data type and the parameters, and where the result is load-bearing it must run under more than one implementation and require them to agree. "Gaussian blur at sigma N" is not a specification; it is a family of different images.
+
+## 76. A reference value nobody can reproduce is worse than no reference value
+
+The gate's quality gap - 3.4x below the reference - rested on a claimed reference elongation of 11.81 and 89 components, from a stated recipe: a Commons photograph resized to 1080x2631 and cropped from row 931. The critic fetched the file, confirmed the sha256, and found the recipe cannot produce that. EXIF-transposed the image is 2604x4624, so a 1080-wide copy is 1080x1918. Applying the stated resize and crop anyway gives 9.12 to 9.26 elongation and 113 to 117 components across NEAREST, BILINEAR, BICUBIC and LANCZOS - 22 per cent low on elongation, 27 per cent high on count, with the standard deviation matching to 1.2 per cent, so the geometry is nearly right and resampling is not the cause.
+
+The 3.4x gap was the only non-self-referential number in the gate, the one thing distinguishing "passes the gate" from "is a sea", and the number a reader would quote. Its denominator is unreproducible.
+
+**Rule:** a reference value is evidence only if the recipe that produced it reproduces from the source. A stated recipe that has never been re-run from a clean fetch is a memory of a recipe. The failure mode is specific: the unreproducible number is almost always the most-quoted one, because it is the one that carries the claim. Reproduce every reference column from its source before it is used to justify anything, and if it cannot be reproduced, withdraw the derived number rather than leave it standing.
 
 ---
 
