@@ -241,7 +241,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Twenty-one more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Twenty-two more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 
 ## 39. A filter applied to one input of a compound expression
 
@@ -373,6 +373,14 @@ Two riders from the same exchange. A strong edge is not corroboration of a weak 
 
 **Rule:** before concluding a metric is saturated, blind or wrong, measure the subject in every channel it could be carried by and check the metric samples the one that is actually used. A metric that measures the wrong channel and a metric that is saturated both report a small number, and they need opposite fixes.
 
+## 60. An API can accept the wrong encoding and store it as literal content
+
+Files were being committed through a repository tree API whose content field takes literal bytes. Base64 text was supplied to it, and the API accepted it, created the commit, and moved the branch ref - so every signal said the write had succeeded. The repository then held base64 text where two binary files should have been. Nothing in the response reported a problem; the only thing that caught it was reading each committed blob back and comparing its sha256 to the source file.
+
+Two riders. Success responses describe what the API did, not what you meant: the same session produced a commit object whose branch ref never moved, which is the same blindness in a different place. And this matters most in a backup, because a backup whose bytes are wrong is worse than no backup - it is discovered during a restore.
+
+**Rule:** a write is not done when the API says it is done. Read the object back and compare it byte-for-byte against what you meant to write, on every write, because an encoding mismatch is invisible to every layer above the bytes. Reads are verified against the served bytes; writes against the stored bytes.
+
 ---
 
 # Standing rules that came out of this
@@ -398,3 +406,4 @@ Two riders from the same exchange. A strong edge is not corroboration of a weak 
 19. **The harness and the product are not separate worlds.** Anything the harness has to fight is something the product is doing.
 20. **A harness step that fails inside a try/catch reports success while doing nothing.** Any cleanup or setup step whose failure is swallowed is a step that may never have run.
 21. **Before concluding a metric is saturated or blind, check that it samples the channel the subject is actually carried by.**
+22. **A write is not done when the API says it is done.** Read the object back and compare it byte-for-byte: reads against the served bytes, writes against the stored bytes.
