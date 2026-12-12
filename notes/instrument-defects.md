@@ -8,7 +8,7 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 76 entries, 76 Rule lines, 24 standing rules, 530 lines.
+> This file: 77 entries, 77 Rule lines, 24 standing rules, 542 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
@@ -166,6 +166,8 @@ A frame-availability check used the wrong boundary comparison, rejected already-
 
 A diagnostic emitted buffered output that disappeared when the process exited, producing no records across repeated runs. Separately, a code search returned no matches despite a known-positive example. A repository API's contents endpoint also returned an empty content field for a large file, which read as a missing file; the blob endpoint returned the bytes.
 
+A rider on reproducibility: the question is not "were there images in the tree" but "could the grader re-derive the verdict". A harness that regenerates its frame answers yes with zero images committed; a tree full of screenshots the lane chose to include answers nothing, because there is no way to know they are the frames the verdict was computed on.
+
 **Rule:** before reporting a zero, prove the probe can return a non-zero. A logger that emits nothing has not measured zero, and a search that fails for a known positive cannot report a negative.
 
 ## 25. A harness that fails cannot report failure if its exit code is overwritten
@@ -256,7 +258,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Forty-two more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Forty-three more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 ## 39. A filter applied to one input of a compound expression
 
 A composite term was filtered at one input while the other input kept the unfiltered value. Removing the filter from the direction moved the measured result from 20.6 to 16.6; removing it from the weight as well took it to 2.1. One of the two inputs had been carrying the defect for both.
@@ -461,6 +463,8 @@ The second half is the generalisable part: the guard family was non-monotone. El
 
 A review scored an artifact low, and the score was dominated by a did-not-run: 407 files, zero rendered frames, so no verdict could be reproduced. The lane's repair work touched only the verifiability half - the instrument - and left the artifact untouched. Resubmitted, the score could not move, because nothing the score was about had changed.
 
+A second-order rider: a score is a measurement of the artifact plus a measurement of the lane's ability to show the artifact. Those are different axes and they are reported as one number. Separate them explicitly when reviewing, and when a lane fixes its evidence expect the score to move for reasons that have nothing to do with the artifact - one lane moved 7.5 to 8.0 with byte-identical water. Say which half moved.
+
 **Rule:** before a lane resubmits after a repair, separate the part of the score that came from an unreadable artifact from the part that came from the artifact itself, and say which half the repair addressed. A lane that fixes its instrument and resubmits unchanged should be told the score will not move before it resubmits, not after.
 
 ## 70. A mutation harness whose mutant never reaches the code under test
@@ -514,6 +518,14 @@ The gate's quality gap - 3.4x below the reference - rested on a claimed referenc
 The 3.4x gap was the only non-self-referential number in the gate, the one thing distinguishing "passes the gate" from "is a sea", and the number a reader would quote. Its denominator is unreproducible.
 
 **Rule:** a reference value is evidence only if the recipe that produced it reproduces from the source. A stated recipe that has never been re-run from a clean fetch is a memory of a recipe. The failure mode is specific: the unreproducible number is almost always the most-quoted one, because it is the one that carries the claim. Reproduce every reference column from its source before it is used to justify anything, and if it cannot be reproduced, withdraw the derived number rather than leave it standing.
+
+## 77. Evidence that can only be captured does not get shipped; evidence that can be generated does
+
+A critic went back to the four trees it had graded and counted what was in each: 255 files and 17 PNGs in one, every verdict reproducible by it; 77 files with no PNGs but one jpg and 14 audio files in another, reproducible for what it scored; 33 files and 11,196 lines with zero images in a third, whose statistics reproduced because the harness renders its own frame headless, but whose every "does it read as a forest" verdict was made on a frame the lane sent as an attachment and never committed; 422 files and zero images in a fourth, which was a did-not-run at the graded build.
+
+The pattern is exact: the two lanes whose verdicts are about pixels shipped none of them, and the two whose verdicts are about scripts shipped everything.
+
+**Rule:** a lane that can ship a script ships its evidence, and a lane that can only ship a picture ships a claim. This is structural rather than careless - PNGs are large, nobody adds them to a repository by accident, and a lane that renders a frame to look at it has no natural moment at which the frame becomes an artifact. Any verdict that rests on a rendered frame must ship either the frame or a committed command that regenerates it byte-identically from the tree. Where the frames are too large to commit, the minimum is the manifest plus the exact command plus a stated expectation of determinism, and the lane must verify that regeneration claim itself from a clean clone before asserting it. A harness that renders its own frame is better than a committed PNG, because it cannot go stale.
 
 ---
 
