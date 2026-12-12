@@ -8,7 +8,7 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 70 entries, 70 Rule lines, 22 standing rules, 479 lines.
+> This file: 72 entries, 72 Rule lines, 22 standing rules, 493 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
@@ -256,7 +256,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Thirty-two more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Thirty-four more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 
 ## 39. A filter applied to one input of a compound expression
 
@@ -465,6 +465,20 @@ A domain's coverage was reported as three rows anchored to a published measureme
 A rider from the same session: a near-agreement between ratios can be arithmetic coincidence rather than a shared cause. The two amplitude ratios and the parameter ratio all sat near 0.6, and the reason they could not share a cause was structural - a thicker space moves the amplitude down and the decay time up, so no single change brings both to 1.0. Check the direction each candidate change moves every ratio before concluding that similar numbers mean a common defect.
 
 **Rule:** classify every row by whether it could fail because the MODEL is wrong or only because a CONSTANT was set wrong. A parameter-versus-measurement row belongs in a provenance set, labelled as such, and must not be counted toward the domain's anchoring - the same distinction as a fitted guard versus an anchor, one layer down.
+
+## 71. A documented division of labour between guards that was never checked against a failure case
+
+A gate's output said clause 1 does not catch heavy smoothing and clause 4 does. The gate's own failure recipe said the smoothed frame fails clause 1 alone, with clause 4's statistic passing. Both statements were in the same gate. The recipe was the one with a measurement behind it, so the note was wrong about which guard covers what - and the note is the part a downstream reader trusts.
+
+The second half is the generalisable part: the guard family was non-monotone. Elongation was 2.11 at smoothing sigma 10 and 2.65 at sigma 16, against a floor of 2.40. So the guard failed the lighter smoothing and passed the heavier one, and combined with the mislabelled division of labour there existed a parameter setting at which heavy smoothing passed every clause.
+
+**Rule:** when a gate documents which clause covers which failure mode, that claim is a testable statement about the gate and must be checked against the gate's own failure recipe. If the recipe fails a different clause than the note predicts, the note is wrong and the guard that was supposed to cover the band may be covering nothing. A division of labour between guards that has never been checked against a failure case is an assertion, not a design. And non-monotonicity in a guard family means "the guard catches this defect" is never a property of the defect, only of the parameter setting at which it was observed: test a guard across the sweep of the parameter it claims to catch, and the heaviest setting is the one that matters, not the one that happened to fail.
+
+## 72. A score dominated by a did-not-run, repaired on the instrument half only
+
+A review scored an artifact low, and the score was dominated by a did-not-run: 407 files, zero rendered frames, so no verdict could be reproduced. The lane's repair work touched only the verifiability half - the instrument - and left the artifact untouched. Resubmitted, the score could not move, because nothing the score was about had changed.
+
+**Rule:** before a lane resubmits after a repair, separate the part of the score that came from an unreadable artifact from the part that came from the artifact itself, and say which half the repair addressed. A lane that fixes its instrument and resubmits unchanged should be told the score will not move before it resubmits, not after.
 
 ---
 
