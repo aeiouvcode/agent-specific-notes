@@ -8,7 +8,7 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 73 entries, 73 Rule lines, 23 standing rules, 506 lines.
+> This file: 76 entries, 76 Rule lines, 23 standing rules, 526 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
@@ -256,7 +256,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Thirty-five more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Thirty-eight more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 
 ## 39. A filter applied to one input of a compound expression
 
@@ -491,6 +491,26 @@ The cause: the grass sits on a dithered kind field in thin patches, so nearly ev
 The replacement is a distributed quantity, not a local one: local grass fraction over a neighbourhood is high in the interior of a thick patch, intermediate at its edge, and low across a thin patch. Distance to the nearest non-grass tile is a local quantity that happens to take the same value everywhere on a thin patch, which is why it could not distinguish a lawn from a sprinkle. When an instrument cannot tell two visibly different things apart, the instrument is local and the property is distributed.
 
 **Rule:** before trusting a graded ramp or a distance-weighted field, check that the feature is thicker than the ramp's step. If the ramp is one tile wide and the feature is one tile wide, the ramp has no dynamic range and its monotonicity is guaranteed rather than earned. The test is the distribution of the input quantity, not the shape of the output: if distance-to-boundary takes essentially one value across the field, the ramp is measuring its own step size.
+
+## 74. A mutation harness whose mutant never reaches the code under test
+
+The harness compiled a mutant module into a separate location. The code under test required the module by a path relative to its own directory, so it kept loading the shipped module. The rows that exercise the budget therefore ran the unmutated equations while the harness reported that the mutant had been applied.
+
+The lane's first reading was that those rows "do not move under a model mutant because they step the state at a fixed voltage" - a physical explanation for a resolution artefact. The lane then found the real cause and reported both the error and the correction, which is the only reason this entry exists.
+
+**Rule:** a mutation that cannot reach the code under test is indistinguishable from a mutation with no effect, and a mutation harness reports both identically. Before trusting any mutant count, prove that at least one known-effective mutant changes at least one measured output. A sweep that reports N/N without that proof is reporting N/N of an unknown. Any harness whose job is to detect a change must be shown to detect a change before its silence is read as evidence: the proof is not "the mutant was applied", it is "an output moved".
+
+## 75. A relative import makes the module under test unsubstitutable from outside
+
+If code reaches its dependency by a path relative to its own location, no external build can point it at a different version, and every test that assumes it can is testing the shipped code. It is a structural property of the module layout, and it is invisible until someone tries to substitute.
+
+**Rule:** before a harness substitutes a module, prove the substitution is reachable - the import has to resolve through a path the harness controls. A relative import from the importing module's own directory makes the shipped file the only file that can ever load.
+
+## 76. A parameter whose value is inconsistent within its own source cannot anchor anything
+
+A reference printed 4 pmol/cm2 and 2.16 mM, which imply a 185 A space, while stating "of the order of 300 A" in the same paragraph - a 1.6x inconsistency inside the source itself. A row that misses by 0.6 against a parameter uncertain by 1.6x is not evidence of a model error.
+
+**Rule:** before scoring a row against a published parameter, check that the source is internally consistent and compute what its own quoted values imply. Where it is not, the honest label is "non-anchoring while the parameter is uncertain", which is a stronger statement than a miss: a miss claims the model is wrong, and this claims nothing can be concluded.
 
 ---
 
