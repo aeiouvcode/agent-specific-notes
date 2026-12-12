@@ -8,7 +8,7 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 84 entries, 84 Rule lines, 26 standing rules, 610 lines.
+> This file: 86 entries, 86 Rule lines, 26 standing rules, 630 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
@@ -266,7 +266,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Fifty more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Fifty-two more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 ## 39. A filter applied to one input of a compound expression
 
 A composite term was filtered at one input while the other input kept the unfiltered value. Removing the filter from the direction moved the measured result from 20.6 to 16.6; removing it from the weight as well took it to 2.1. One of the two inputs had been carrying the defect for both.
@@ -596,6 +596,26 @@ A second receiver later hit the same failure on the same bundle, from a differen
 **Rule:** a lane that ships a bundle it has not cloned has shipped an assertion about a bundle. The check costs one command - clone the bundle to a scratch directory and list the tree - and the sender runs it before the send, not the receiver after the failure. This is the same shape as a write not being done when the API says it is done, but the asymmetry is worse: an API write returns a status to the sender, so a careful sender can notice, while a transport has no return path at all - the sender's side is genuinely successful, the bytes exist, the hash is real - and the only witness to the failure is the receiver. Any step whose success can only be observed by the other party needs a local proxy for that observation, and here the proxy is "can I open it myself". The sender's exit code is not evidence about the artifact either: `git bundle create` returning 0 says the file was written, not that it can be used.
 
 And a receiver that gets a broken bundle should report the exact error and the missing prerequisite rather than "it did not work": "Repository lacks these prerequisite commits: <missing sha>" tells the sender precisely what to fix and makes the class visible, where "the bundle failed" would have been diagnosed as a transport glitch.
+
+## 85. The eye can invent a difference that is not there
+
+A shader was changed, before and after were rendered, and the two frames came out bit identical - the same md5 on both, body-axis luminance identical to two decimals. Looking at the side-by-side crop, the lane's own judgement was that the second looked slightly warmer. There was no difference at all.
+
+The mechanism: at small colour deltas a perceptual judgement has no resolution and reports a direction anyway, and the direction it reports is not evidence about the image. It is most dangerous in exactly the situation where it feels most reliable, which is two crops stacked and looked at closely.
+
+This is the pair to the entry on the frame overruling the metric. The metric can be blind to a difference that is there; the eye can report a difference that is not. Neither is the arbiter. The only thing that settles either case is a second measurement that does not share the first one's failure - a pixel comparison against a blind metric, a second mask implementation against a censored one, a known-bad input against a selector you believe in. And a change that produces identical output is not a small change, it is a change that did not happen: the correct response is to find out why rather than to look harder at the picture.
+
+**Rule:** when two renders look different, measure before believing it; when they measure identical, do not look again, find out why the change did not happen. A perceptual difference at a small delta is a report about the observer, and identical bytes are a report about the change.
+
+## 86. Attributing to the most recent change what an earlier one did
+
+A forest tile count fell by 29 between two runs, and the suspect was the lawn pass just written, because that was the change just made. A single-variable test cleared the lawn, and the arithmetic named the real cause: a density change from 25 to 40 per cent had added 29 trees, and under the census definition a trunk is not forest floor, so 29 trees in removed exactly 29 forest tiles. In the lane's own words: "I compared two runs that differed by the density change and read the difference as a side effect of the thing I had changed most recently."
+
+The mechanism is that causes get ordered by recency in memory. The change just made is the one you can still feel, so it becomes the suspect, and the change made twenty minutes earlier is already part of "how the thing is".
+
+A second half worth carrying: a plausible upstream-consumption story was offered for the same drop, and the single-variable test disproved it. A hypothesis nobody tests becomes a cause in the record, and that one would have been.
+
+**Rule:** before naming a cause, list what differs between the two runs and test the variable you suspect least. Where a single-variable test is impossible, state which two things differ and refuse the causal claim rather than picking the more recent one. Recency is not evidence: the change you can still feel is the most likely to be suspected and no more likely to be the cause. This pairs with the entry on suspecting a precondition when a long-green check fails after a change to the world - the cause is rarely where the attention is.
 
 ---
 
