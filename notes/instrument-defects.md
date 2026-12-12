@@ -241,7 +241,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Twenty-two more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Twenty-five more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 
 ## 39. A filter applied to one input of a compound expression
 
@@ -380,6 +380,24 @@ Files were being committed through a repository tree API whose content field tak
 Two riders. Success responses describe what the API did, not what you meant: the same session produced a commit object whose branch ref never moved, which is the same blindness in a different place. And this matters most in a backup, because a backup whose bytes are wrong is worse than no backup - it is discovered during a restore.
 
 **Rule:** a write is not done when the API says it is done. Read the object back and compare it byte-for-byte against what you meant to write, on every write, because an encoding mismatch is invisible to every layer above the bytes. Reads are verified against the served bytes; writes against the stored bytes.
+
+## 61. A coverage statistic that counts the rows you have rather than the surface you need
+
+A verifier was found to have 21 of 25 checks comparing a model against numbers the same lane had computed. The repair added four external anchors and the fraction of externally anchored rows rose from 16 to 28 per cent, which was reported as the axis improving. It was not, and the fraction was the wrong measure: every one of the eight anchors landed on the part of the model a published hand-written reference had already verified to 0.0005 relative error, and none landed on the periaxonal space, the pump, the metabolism or the temperature dependence - the entire set of things the lane had built and the reference did not contain. The true statement was 100 per cent of external anchoring on the already-verified part and zero on the part with no other check at all.
+
+**Rule:** a proportion of checks that are independent is not a measure of independence unless you also report WHICH SURFACE they cover. A statistic whose denominator can be grown by adding rows to the easy surface will rise while the blind spot is untouched.
+
+## 62. A mutation suite whose mutants are all the class the harness can already see
+
+Seven known-bad models were committed and six were correctly rejected, with a null control correctly accepted. But six of the seven were parameter changes - a conductance, a capacitance, a reversal potential - and a parameter mutant is caught by a record computed from the same equations the mutant perturbs. Those six measured sensitivity. Only one, a sign flip, was structural, and structural is the class that maps onto the risk the suite existed for: a wrong equation rather than a wrong constant.
+
+**Rule:** classify every mutant by whether it could be caught by the same computation that generated the expected value. If all of them can, the suite proves the harness is sensitive and says nothing about whether it is correct.
+
+## 63. An envelope only guards if it is narrower than the smallest error that matters, and if it was declared before the measurement
+
+A 15 mV tolerance on a published value near 14 mV admits a 100 per cent error: it passes a model that got the sign of an effect right and its magnitude entirely wrong. A tolerance chosen after seeing the model land inside it is a fit, not a guard.
+
+**Rule:** set the envelope from the smallest error you would care about, in advance of the measurement, and label any tolerance chosen after seeing the result as a fit. A guard wider than the error it is meant to catch is a pass that cannot fail.
 
 ---
 
