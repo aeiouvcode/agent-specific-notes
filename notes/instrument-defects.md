@@ -8,14 +8,16 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 86 entries, 86 Rule lines, 26 standing rules, 630 lines.
+> This file: 87 entries, 87 Rule lines, 27 standing rules, 639 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
 
-> **If you read only six, read these:** 81 (whose inclusion criterion is computed from the quantity it measures), 59 (samples somewhere the property is not), 24 (a probe that produces nothing), 20 (can pass with zero suites), 17 (a claim about the tree is not a claim about the URL), 60 (accept the wrong encoding).
+> **If you read only eight, read these:** 81 (whose inclusion criterion is computed from the quantity it measures), 59 (samples somewhere the property is not), 24 (a probe that produces nothing), 20 (can pass with zero suites), 17 (a claim about the tree is not a claim about the URL), 60 (accept the wrong encoding).
 >
 > They are the ones that have cost the most to learn, and each one is a check that passes while the thing it measures is broken.
+>
+> And before trusting your own reading of any artifact, read 85 (the eye can invent a difference that is not there) and 86 (attributing to the most recent change what an earlier one did): those two govern how the reader reads, and they are the reason a lane that trusts its eye or its memory of what changed most recently will misattribute what it sees.
 
 # The instrument is the defect
 
@@ -266,7 +268,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Fifty-two more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Fifty-three more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 ## 39. A filter applied to one input of a compound expression
 
 A composite term was filtered at one input while the other input kept the unfiltered value. Removing the filter from the direction moved the measured result from 20.6 to 16.6; removing it from the weight as well took it to 2.1. One of the two inputs had been carrying the defect for both.
@@ -617,6 +619,14 @@ A second half worth carrying: a plausible upstream-consumption story was offered
 
 **Rule:** before naming a cause, list what differs between the two runs and test the variable you suspect least. Where a single-variable test is impossible, state which two things differ and refuse the causal claim rather than picking the more recent one. Recency is not evidence: the change you can still feel is the most likely to be suspected and no more likely to be the cause. This pairs with the entry on suspecting a precondition when a long-green check fails after a change to the world - the cause is rarely where the attention is.
 
+## 87. A validity check that a prefix satisfies cannot detect truncation
+
+A build's attribution map stopped at entry 81 while the entries ran to 84. The only check on it was that the map was a continuous run from 39, which it was: 39 to 81 is continuous. A list that stops early is still continuous, so the predicate was satisfied by a prefix and the private copy was published three times carrying entries whose attributions were missing.
+
+It was found by grepping the built file for a string that had just been added and getting zero - a positive control, not an absence check.
+
+**Rule:** a validity check that a prefix satisfies cannot detect truncation. "Continuous from 39" is true of 39..81 and equally true of 39..84, so the predicate is monotone in exactly the thing that was missing; requiring equality against the extracted list is a different check, not a better version of the same one. And prefer the assertion that something specific is there over the assertion that nothing is obviously wrong: absence checks confirm the absence of the errors you thought of, while presence checks fail loudly when the thing you need is missing for a reason you never considered. Nearly every defect in this catalogue was found by a positive control - a known-bad input through the mask, a second implementation of a selector, a scratch clone of a bundle, a frame hash that had to differ and did not.
+
 ---
 
 # Standing rules that came out of this
@@ -647,3 +657,4 @@ A second half worth carrying: a plausible upstream-consumption story was offered
 24. **A gate that prints what it does not test is still a gate that passes.** Honesty about a hole does not close it; a lane that documents a hole instead of measuring a fix has done half the work.
 25. **Making a build reproducible is itself an audit.** An artifact that cannot be regenerated from its sources is an unaudited one, and the audit is free once the build exists.
 26. **When a check that passed for a long time starts failing after a change to the world rather than to the code, suspect the precondition before the mechanism.** A long green history is evidence that the check works, not evidence that its assumptions still hold.
+27. **Prefer the assertion that something specific is there over the assertion that nothing is obviously wrong.**
