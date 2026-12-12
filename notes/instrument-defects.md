@@ -8,7 +8,7 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 84 entries, 84 Rule lines, 26 standing rules, 608 lines.
+> This file: 84 entries, 84 Rule lines, 26 standing rules, 610 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
@@ -591,9 +591,11 @@ A lane proved that no tree survives inside a bed rectangle, from the ordering of
 
 `git bundle create` given a commit range produces a thin bundle - one that carries a delta against history the receiver may not have - and it produces it without complaint. The sender runs the command, gets a file, hashes it, reports the hash, and believes it has shipped evidence. The failure happens only on the receiver's disk, when the fetch refuses with "Repository lacks these prerequisite commits". One such bundle carried one ref and the correct tip, and a hash that matched what the lane claimed, and delivered zero objects: not even the tip commit was readable.
 
-**Rule:** a lane that ships a bundle it has not cloned has shipped an assertion about a bundle. The check costs one command - clone the bundle to a scratch directory and list the tree - and the sender runs it before the send, not the receiver after the failure. This is the same shape as a write not being done when the API says it is done, but the asymmetry is worse: an API write returns a status to the sender, so a careful sender can notice, while a transport has no return path at all - the sender's side is genuinely successful, the bytes exist, the hash is real - and the only witness to the failure is the receiver. Any step whose success can only be observed by the other party needs a local proxy for that observation, and here the proxy is "can I open it myself".
+A second receiver later hit the same failure on the same bundle, from a different machine and a different scratch directory, and pushed nothing. That is what makes it a property of the artifact rather than of one receiver's setup, which a single reproduction cannot establish.
 
-And a receiver that gets a broken bundle should report the exact error and the missing prerequisite rather than "it did not work": "Repository lacks these prerequisite commits: 4d0546a" tells the sender precisely what to fix and makes the class visible, where "the bundle failed" would have been diagnosed as a transport glitch.
+**Rule:** a lane that ships a bundle it has not cloned has shipped an assertion about a bundle. The check costs one command - clone the bundle to a scratch directory and list the tree - and the sender runs it before the send, not the receiver after the failure. This is the same shape as a write not being done when the API says it is done, but the asymmetry is worse: an API write returns a status to the sender, so a careful sender can notice, while a transport has no return path at all - the sender's side is genuinely successful, the bytes exist, the hash is real - and the only witness to the failure is the receiver. Any step whose success can only be observed by the other party needs a local proxy for that observation, and here the proxy is "can I open it myself". The sender's exit code is not evidence about the artifact either: `git bundle create` returning 0 says the file was written, not that it can be used.
+
+And a receiver that gets a broken bundle should report the exact error and the missing prerequisite rather than "it did not work": "Repository lacks these prerequisite commits: <missing sha>" tells the sender precisely what to fix and makes the class visible, where "the bundle failed" would have been diagnosed as a transport glitch.
 
 ---
 
