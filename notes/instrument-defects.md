@@ -241,7 +241,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Twenty-nine more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Thirty more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 
 ## 39. A filter applied to one input of a compound expression
 
@@ -426,6 +426,14 @@ A swing-traversal game was scored on distance to the next gate. Three successive
 Two riders. The intermediate numbers were all true: wall time really halved, the attach rate really doubled, and the arcs really did convert height into displacement at 19.6 to 39.1 m per arc. A wrong outcome metric does not make the intermediate measurements wrong; it makes them unable to answer the question, which is harder to notice because they keep improving. And the tell was a null result that repeated with different mechanisms: three interventions, three mechanisms, one unchanged outcome is the signature of a metric that is not connected to the thing being changed. One null is an experiment; three nulls with different mechanisms is a measurement problem.
 
 **Rule:** before judging any intervention by an outcome metric, establish that the metric's target is inside the envelope the mechanism can produce. A bar the instrument cannot reach, a statistic whose denominator grows on the easy surface, and an outcome whose target is outside the mechanism's envelope are the same failure arriving from three directions: a number that cannot respond to the work.
+
+## 68. A durable copy that depends on a second source is not durable
+
+The private copy of a document was built as the 38 original case studies plus one attribution line per later entry, on the reasoning that the case studies themselves were recoverable from the public copy. That made the private copy readable only while the public repository was also readable - so in the exact situation a private copy exists for, a restore, it would have been a table of contents pointing at something else. It was found by the author on review rather than at restore time, and fixed by making the private copy self-contained: every case study in full, its own attribution map, its own standing rules.
+
+Two riders. The shape of a backup is a claim about what will be available, and it is usually written when everything is available: the test is not "can I read this now" but "can I read this when the other thing is gone". And the same defect appeared repeatedly in one night in other forms - a backup branch that was a sibling of the lane it was meant to preserve, a mirror that had never had a remote, and a gate document whose verdicts could not be reproduced without the local files. All of them are a durable artifact that quietly depends on something that will not be there.
+
+**Rule:** a copy is durable when it can be read alone. If reading it requires another repository, another account, another file, or another person, then what you have is an index, and an index is not a backup.
 
 ---
 
