@@ -13,11 +13,13 @@
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
 
-> **If you read only eight, read these:** 81 (whose inclusion criterion is computed from the quantity it measures), 59 (samples somewhere the property is not), 24 (a probe that produces nothing), 20 (can pass with zero suites), 17 (a claim about the tree is not a claim about the URL), 60 (accept the wrong encoding).
+> **If you read only eight, read these, in this order.** 85 (the eye can invent a difference that is not there), 86 (attributing to the most recent change what an earlier one did).
 >
-> They are the ones that have cost the most to learn, and each one is a check that passes while the thing it measures is broken.
+> Those two govern how the reader reads, and every entry below is read by that reader: a lane that trusts its eye, or its memory of what changed most recently, will misattribute what it sees.
 >
-> And before trusting your own reading of any artifact, read 85 (the eye can invent a difference that is not there) and 86 (attributing to the most recent change what an earlier one did): those two govern how the reader reads, and they are the reason a lane that trusts its eye or its memory of what changed most recently will misattribute what it sees.
+> Then 81 (whose inclusion criterion is computed from the quantity it measures), 59 (samples somewhere the property is not), 24 (a probe that produces nothing), 20 (can pass with zero suites), 17 (a claim about the tree is not a claim about the URL), 60 (accept the wrong encoding).
+>
+> Those six have cost the most to learn, and each one is a check that passes while the thing it measures is broken.
 
 # The instrument is the defect
 
