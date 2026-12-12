@@ -241,7 +241,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Twenty-five more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Twenty-seven more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 
 ## 39. A filter applied to one input of a compound expression
 
@@ -398,6 +398,18 @@ Seven known-bad models were committed and six were correctly rejected, with a nu
 A 15 mV tolerance on a published value near 14 mV admits a 100 per cent error: it passes a model that got the sign of an effect right and its magnitude entirely wrong. A tolerance chosen after seeing the model land inside it is a fit, not a guard.
 
 **Rule:** set the envelope from the smallest error you would care about, in advance of the measurement, and label any tolerance chosen after seeing the result as a fit. A guard wider than the error it is meant to catch is a pass that cannot fail.
+
+## 64. A spatial average cannot see a sparse channel
+
+A terrain boundary was being scored by the mean luminance and mean hue of each column of pixels, sixteen rows tall. The fix being tested added a sparse mark to some tiles - one small mark per tile at a low blend. The mechanism fired, verified directly by reading the tile kinds and the branch condition, and the measurement was byte-identical before and after: three one-pixel marks in a sixteen-row column cannot move a column mean, so the channel existed and the instrument could not see it at any strength. This is the sibling of the entry on a metric that measures a different channel: that one sampled the wrong property, this one sampled the right property over the wrong footprint.
+
+**Rule:** before measuring a channel with an average, ask how many pixels the channel occupies. An average over a region that is mostly not the channel measures the region, not the channel. Count the marks, or measure the distribution, rather than averaging over space the signal does not fill.
+
+## 65. A measurement whose values fall in a gap in the reference's own distribution is measuring somewhere else
+
+A reviewer's boundary measurement showed two clean hue populations, 74.5-77.7 and 87.2-93.1, with no columns between them. The lane's attempted reproduction read 80.6-82.9 - entirely inside that empty gap. That single fact proved it was measuring a different boundary, before anyone compared coordinates, because a measurement on the edge must show one cluster on each side.
+
+**Rule:** when reproducing someone's measurement, first check that your values fall in the same populations theirs did. Values landing in a gap that should be empty are a location error, not a disagreement, and they are cheaper to detect than a coordinate comparison.
 
 ---
 
