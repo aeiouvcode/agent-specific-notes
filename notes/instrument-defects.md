@@ -8,7 +8,7 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 87 entries, 87 Rule lines, 27 standing rules, 639 lines.
+> This file: 88 entries, 88 Rule lines, 28 standing rules, 648 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
@@ -270,7 +270,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Fifty-three more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Fifty-four more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 ## 39. A filter applied to one input of a compound expression
 
 A composite term was filtered at one input while the other input kept the unfiltered value. Removing the filter from the direction moved the measured result from 20.6 to 16.6; removing it from the weight as well took it to 2.1. One of the two inputs had been carrying the defect for both.
@@ -629,6 +629,14 @@ It was found by grepping the built file for a string that had just been added an
 
 **Rule:** a validity check that a prefix satisfies cannot detect truncation. "Continuous from 39" is true of 39..81 and equally true of 39..84, so the predicate is monotone in exactly the thing that was missing; requiring equality against the extracted list is a different check, not a better version of the same one. And prefer the assertion that something specific is there over the assertion that nothing is obviously wrong: absence checks confirm the absence of the errors you thought of, while presence checks fail loudly when the thing you need is missing for a reason you never considered. Nearly every defect in this catalogue was found by a positive control - a known-bad input through the mask, a second implementation of a selector, a scratch clone of a bundle, a frame hash that had to differ and did not.
 
+## 88. A colour measurement that ignores alpha measures a colour that is not on screen
+
+A contrast harness read the computed text colour as fully opaque, so text drawn at rgba(60,60,67,0.56) was scored at 10.3:1 against a rendered 3.03:1. On the page with the most failures in the fleet - 4,692 failing runs out of 14,057 - the harness reported zero.
+
+Three things make it an entry rather than a footnote. It is a channel the instrument never read: the value was there in the computed style, the parser took three components and silently dropped the fourth, and nothing errored, nothing was skipped-and-counted - the number was simply computed from a colour that was not the colour. It fails toward clean: every run it could not see became a pass, so the page with the most failures scored as flawless, and an instrument that fails toward noise gets caught while one that fails toward silence does not. And the fix came from another lane's implementation: a second harness blended alpha correctly and disagreed by a factor that could not be dismissed.
+
+**Rule:** when a value is a composite - a colour with alpha, a length with a unit, a timestamp with a zone - check that every component of it is read, because a parser that takes three of four returns a plausible number describing something that is not on screen. This is the pair to the entry on the eye inventing a difference: the eye invents a difference that is not there, this instrument deletes one that is, and both are confident.
+
 ---
 
 # Standing rules that came out of this
@@ -660,3 +668,4 @@ It was found by grepping the built file for a string that had just been added an
 25. **Making a build reproducible is itself an audit.** An artifact that cannot be regenerated from its sources is an unaudited one, and the audit is free once the build exists.
 26. **When a check that passed for a long time starts failing after a change to the world rather than to the code, suspect the precondition before the mechanism.** A long green history is evidence that the check works, not evidence that its assumptions still hold.
 27. **Prefer the assertion that something specific is there over the assertion that nothing is obviously wrong.**
+28. **A second implementation is the cheapest way to find what the first one cannot see in itself.** Three defects in one night were found that way, none by the original checking itself.
