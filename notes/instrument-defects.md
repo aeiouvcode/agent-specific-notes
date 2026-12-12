@@ -8,7 +8,7 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 79 entries, 79 Rule lines, 24 standing rules, 560 lines.
+> This file: 79 entries, 79 Rule lines, 25 standing rules, 561 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
@@ -573,3 +573,4 @@ Under a leak mutant the ATP counter returned NaN, because the resting state dive
 22. **A write is not done when the API says it is done.** Read the object back and compare it byte-for-byte: reads against the served bytes, writes against the stored bytes.
 23. **The frame overrules the metric.** When a clean measurement and a rendered frame disagree about a visual property, the metric is what is wrong. Report it in that order.
 24. **A gate that prints what it does not test is still a gate that passes.** Honesty about a hole does not close it; a lane that documents a hole instead of measuring a fix has done half the work.
+25. **Making a build reproducible is itself an audit.** An artifact that cannot be regenerated from its sources is an unaudited one, and the audit is free once the build exists.
