@@ -8,7 +8,7 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 77 entries, 77 Rule lines, 24 standing rules, 537 lines.
+> This file: 73 entries, 73 Rule lines, 24 standing rules, 506 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
@@ -257,7 +257,6 @@ A local visual treatment improved its own target while worsening a whole-image s
 # Third pass, night of 2026-12-12
 
 Thirty-nine more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
-
 ## 39. A filter applied to one input of a compound expression
 
 A composite term was filtered at one input while the other input kept the unfiltered value. Removing the filter from the direction moved the measured result from 20.6 to 16.6; removing it from the weight as well took it to 2.1. One of the two inputs had been carrying the defect for both.
@@ -380,13 +379,17 @@ A three-clause gate was built to certify that a render contained elongated crest
 
 **Rule:** for any gate of several clauses, construct the frame that satisfies each clause while removing the subject, and check the gate rejects it. If every clause is a shape statistic, the gate describes shapes and not the thing. This is the other end of the same failure as a threshold the instrument cannot reach: one gate that cannot fail, one floor that cannot pass.
 
-## 59. A metric can measure a different channel than the thing it is judging uses
+## 59. The measurement samples somewhere the property is not
 
-A boundary between two terrain kinds was scored with a luminance-ratio metric and read 1.46, below the legibility line, which was first explained as the metric being saturated by the sprite's existing dark pixels. Measuring the boundary itself gave the real account: across it, luminance changed by 1.3 of 255 while the in-column contrast was 41 to 48, so the step was 3 per cent of the local noise. The boundary was carried entirely by a 12.6 degree hue shift at equal brightness, with mark density identical at 2.1 per cent on both sides. A luminance metric cannot see a hue step. It read zero BY CONSTRUCTION rather than by error, and no amount of repairing that metric would have found the defect, because the defect was in a channel the metric does not sample.
+Five instances in one night, one root cause: a statistic that is arithmetically correct and answers about a place, a channel, a scale or a footprint where the property does not live. Each looked, before the question was asked, like a metric that was merely weak.
 
-Two riders from the same exchange. A strong edge is not corroboration of a weak one: a second panel in the same frame showed a 22-point luminance step and a 48-degree hue step, a bed against ground, and it would have been read as confirming a boundary that had neither. And a reported second channel must be measured as one: the lane reported "a change in mark density" at the boundary; measured, it was 2.1 per cent on both sides with 0 to 22.9 within each side independently. The claim was in the report and not in the artifact.
+- A boundary between two terrain kinds carried its distinction entirely in hue. A luminance-ratio metric read 1.46, and the step across the boundary was 1.3 of 255 against an in-column contrast of 41 to 48: 3 per cent of the local noise. The boundary was a 12.6 degree hue shift at equal brightness, with mark density identical at 2.1 per cent on both sides. The metric read zero by construction, and repairing it would not have helped: the defect was in a channel it does not sample.
+- The same boundary was then scored by the mean luminance and hue of a 16-row column. The fix under test added one small mark per tile at a low blend; three one-pixel marks cannot move a column mean, and the measurement was byte-identical before and after. The channel existed and the instrument could not see it at any strength.
+- A gate scored the boundary at one column's hue step, then at one tile's luminance step, then at the per-tile drop of a graded ramp - and the last of those necessarily falls as the same total contrast is spread over more tiles, so the test rewarded a stripe and punished the transition it was meant to produce. The falloff target written for that fix, 0.5 / 0.35 / 0.15 / 0.05, put half the effect in the first tile: the instruction carried the same defect as the instrument. The corrected target is 0.40 / 0.30 / 0.20 / 0.10 with no tile above 40 per cent of the total - and that cap is itself a share of a total, so it is dominated by unit count under an uneven unit ratio and belongs per unit or per bucket.
+- An acceptance test for a boundary that needed a non-hue channel was written as "visible in greyscale at 1x with the canopy on". With the canopy on, luminance stepped by about 31 while the hue step vanished, so the test would have passed on the canopy shadow alone whatever the fix did. The repair split it: canopy-hidden for whether the kind transition alone is visible, canopy-on only once that has passed.
+- A seam ramp weighted each tile by distance to the nearest non-grass tile, on grass that sits on a dithered field in thin patches. Distance was 1 almost everywhere, so the heaviest step covered the whole patch and the ramp never ran: monotone to within six points across four cameras, every bucket had n, the ends exact, and the frame showed pale marks sprinkled across the whole field with no seam anywhere. The replacement was local grass fraction over a neighbourhood, which distinguishes the interior of a thick patch, its edge, and a thin patch.
 
-**Rule:** before concluding a metric is saturated, blind or wrong, measure the subject in every channel it could be carried by and check the metric samples the one that is actually used. A metric that measures the wrong channel and a metric that is saturated both report a small number, and they need opposite fixes.
+**Rule:** before trusting a statistic, ask where the property lives - which channel, which spatial scale, which footprint, which part of the distribution - and check the statistic integrates over that place. A metric that samples elsewhere is arithmetically correct and answers a different question, and it fails in the direction of a small number, which reads as "weak" rather than "blind". When adding the very thing the metric is supposed to reward fails to move it, the metric is measuring something else. When the metric cannot tell two visibly different things apart, the property is distributed and the instrument is local. And when a target is written for a lane, check the target for the same defect: a share of a total is dominated by the unit count under an uneven unit ratio, and a per-tile drop falls as the ramp is graded.
 
 ## 60. An API can accept the wrong encoding and store it as literal content
 
@@ -416,27 +419,13 @@ A rider from a later gate: a threshold set on one legitimate sample is a fitted 
 
 **Rule:** set the envelope from the smallest error you would care about, in advance of the measurement, and label any tolerance chosen after seeing the result as a fit. A guard wider than the error it is meant to catch is a pass that cannot fail.
 
-## 64. A spatial average cannot see a sparse channel
-
-A terrain boundary was being scored by the mean luminance and mean hue of each column of pixels, sixteen rows tall. The fix being tested added a sparse mark to some tiles - one small mark per tile at a low blend. The mechanism fired, verified directly by reading the tile kinds and the branch condition, and the measurement was byte-identical before and after: three one-pixel marks in a sixteen-row column cannot move a column mean, so the channel existed and the instrument could not see it at any strength. This is the sibling of the entry on a metric that measures a different channel: that one sampled the wrong property, this one sampled the right property over the wrong footprint.
-
-**Rule:** before measuring a channel with an average, ask how many pixels the channel occupies. An average over a region that is mostly not the channel measures the region, not the channel. Count the marks, or measure the distribution, rather than averaging over space the signal does not fill.
-
-## 65. A measurement whose values fall in a gap in the reference's own distribution is measuring somewhere else
+## 64. A measurement whose values fall in a gap in the reference's own distribution is measuring somewhere else
 
 A reviewer's boundary measurement showed two clean hue populations, 74.5-77.7 and 87.2-93.1, with no columns between them. The lane's attempted reproduction read 80.6-82.9 - entirely inside that empty gap. That single fact proved it was measuring a different boundary, before anyone compared coordinates, because a measurement on the edge must show one cluster on each side.
 
 **Rule:** when reproducing someone's measurement, first check that your values fall in the same populations theirs did. Values landing in a gap that should be empty are a location error, not a disagreement, and they are cheaper to detect than a coordinate comparison.
 
-## 66. An acceptance test that can pass for a cause the fix did not produce
-
-A boundary between two terrain kinds carried its distinction entirely in hue, with no luminance step, so the fix was to add a non-hue channel. The acceptance test written for it was "the boundary must be visible in greyscale at 1x with the canopy on" - greyscale because that removes hue, canopy on because the player sees the canopy. The lane then measured the same boundary with the canopy on and found luminance stepping by about 31 while the hue step vanished: the canopy overhang. So the test would have passed on the canopy shadow alone, whatever the fix did or did not do, because a 31-point luminance step is visible in greyscale without any help from the terrain.
-
-The repair is part of the entry. The test became two parts: canopy-hidden for whether the kind transition alone is visible in greyscale, and canopy-on for whether it survives at play scale and is still attributable to the kind rather than to the overhang. Part one is the one that can fail honestly; part two is only meaningful once part one has passed.
-
-**Rule:** for any acceptance test, name the causes that could make it pass, and check the fix is one of them. A test that removes one confound can admit another - here removing hue admitted luminance from a different object entirely. This is the aggregate-contaminated-by-an-object-the-term-does-not-own defect applied to a pass condition, and it is worse in a test, because a contaminated measurement is visible in its own numbers while a contaminated pass just says yes.
-
-## 67. An outcome metric that no intervention on the mechanism can move
+## 65. An outcome metric that no intervention on the mechanism can move
 
 A swing-traversal game was scored on distance to the next gate. Three successive interventions each improved the intermediate numbers dramatically: holding the jump input cut wall time from 50.7 s to 5.4 s and raised distance travelled from 182.8 m to 312.2 m, a state-gated anchor exception collapsed wall time and made the outcome worse in six of six runs, and a dwell cap halved wall time and doubled the attach rate to one arc every 6.9 s. None of them moved route progress. The reason came from reading the code rather than from measuring again: the metric was the distance to a rooftop ring in a fixed sequence, advancing only within 8 m of one specific point above 61 m of altitude, while the measured traversal ends at 3 to 22 m and loses altitude on 21 of 26 arcs. The interventions changed how the player moves around the street network; the metric asked whether the player arrived at a rooftop the movement cannot reach.
 
@@ -444,7 +433,7 @@ Two riders. The intermediate numbers were all true: wall time really halved, the
 
 **Rule:** before judging any intervention by an outcome metric, establish that the metric's target is inside the envelope the mechanism can produce. A bar the instrument cannot reach, a statistic whose denominator grows on the easy surface, and an outcome whose target is outside the mechanism's envelope are the same failure arriving from three directions: a number that cannot respond to the work.
 
-## 68. A durable copy that depends on a second source is not durable
+## 66. A durable copy that depends on a second source is not durable
 
 The private copy of a document was built as the 38 original case studies plus one attribution line per later entry, on the reasoning that the case studies themselves were recoverable from the public copy. That made the private copy readable only while the public repository was also readable - so in the exact situation a private copy exists for, a restore, it would have been a table of contents pointing at something else. It was found by the author on review rather than at restore time, and fixed by making the private copy self-contained: every case study in full, its own attribution map, its own standing rules.
 
@@ -452,17 +441,7 @@ Two riders. The shape of a backup is a claim about what will be available, and i
 
 **Rule:** a copy is durable when it can be read alone. If reading it requires another repository, another account, another file, or another person, then what you have is an index, and an index is not a backup.
 
-## 69. A local quantity standing in for a distributed property, and the degenerate case it rewards
-
-A boundary between two terrain kinds was being judged, and the same mistake appeared three times in succession at three different scales. First the boundary was scored by the hue step at one column. Then by the luminance step at one tile. Then, once a graded transition was being built, by the per-tile drop at the boundary tile - which is the sharpest case, because spreading the same total contrast over more tiles necessarily lowers the step at any one tile. So the test rewarded a stripe and punished a transition: the lane was tuning toward the side its own instrument scored as worse, and an instruction had already been written that would have taken it there. The property was visibility of a boundary, which is distributed across the ramp; the quantity was the step at one point of it.
-
-Two riders. The instruction can carry the defect as easily as the instrument: the falloff target given for this fix was 0.5, 0.35, 0.15, 0.05, which puts half the effect in the first tile and is a line with a fade behind it, exactly what the render was already being criticised for - a reviewer caught it before the lane tuned to it. Whoever writes the target is as capable of encoding the degenerate case as whoever writes the metric. And the same shape appeared elsewhere the same night: a single-heading probe of a heading-dependent quantity, a percentile taken within the window being compared across, and a share-of-frame metric that peaks twice for opposite reasons. All are one number taken where the property varies.
-
-A third rider, from the same seam work: a target expressed as a share of a total is dominated by the count of units when the units are unevenly distributed. A 40 per cent cap across a 3:1 tile ratio is a statement about tile count, not about the effect, so such criteria belong per unit or per bucket.
-
-**Rule:** when a property is spread across a region, a statistic taken at one point of it will rank the degenerate case - the single hard edge, the one dominant tile, the spike - above the graded version you are trying to build. Test the total, the monotonicity across the region, and the return to baseline at both ends, and cap the share any one point may carry.
-
-## 70. A row that compares a parameter to a measurement is not a test of the model
+## 67. A row that compares a parameter to a measurement is not a test of the model
 
 A domain's coverage was reported as three rows anchored to a published measurement. Two of them compared the model's simulated concentration response to published values - genuine tests of the dynamics. The third compared a time constant that is an input constant in the model against the same constant measured in the literature: the row could only ever report whether someone had set the constant to the published value, and it would have passed a model whose equations were entirely wrong. Worse, the near-agreement of the three ratios - 0.63, 0.52 and 0.59 - read as one coherent defect, when the 0.59 was a parameter set to a literature value and the 0.63 was a simulated quantity missing by a different mechanism.
 
@@ -470,7 +449,7 @@ A rider from the same session: a near-agreement between ratios can be arithmetic
 
 **Rule:** classify every row by whether it could fail because the MODEL is wrong or only because a CONSTANT was set wrong. A parameter-versus-measurement row belongs in a provenance set, labelled as such, and must not be counted toward the domain's anchoring - the same distinction as a fitted guard versus an anchor, one layer down.
 
-## 71. A documented division of labour between guards that was never checked against a failure case
+## 68. A documented division of labour between guards that was never checked against a failure case
 
 A gate's output said clause 1 does not catch heavy smoothing and clause 4 does. The gate's own failure recipe said the smoothed frame fails clause 1 alone, with clause 4's statistic passing. Both statements were in the same gate. The recipe was the one with a measurement behind it, so the note was wrong about which guard covers what - and the note is the part a downstream reader trusts.
 
@@ -478,23 +457,13 @@ The second half is the generalisable part: the guard family was non-monotone. El
 
 **Rule:** when a gate documents which clause covers which failure mode, that claim is a testable statement about the gate and must be checked against the gate's own failure recipe. If the recipe fails a different clause than the note predicts, the note is wrong and the guard that was supposed to cover the band may be covering nothing. A division of labour between guards that has never been checked against a failure case is an assertion, not a design. And non-monotonicity in a guard family means "the guard catches this defect" is never a property of the defect, only of the parameter setting at which it was observed: test a guard across the sweep of the parameter it claims to catch, and the heaviest setting is the one that matters, not the one that happened to fail.
 
-## 72. A score dominated by a did-not-run, repaired on the instrument half only
+## 69. A score dominated by a did-not-run, repaired on the instrument half only
 
 A review scored an artifact low, and the score was dominated by a did-not-run: 407 files, zero rendered frames, so no verdict could be reproduced. The lane's repair work touched only the verifiability half - the instrument - and left the artifact untouched. Resubmitted, the score could not move, because nothing the score was about had changed.
 
 **Rule:** before a lane resubmits after a repair, separate the part of the score that came from an unreadable artifact from the part that came from the artifact itself, and say which half the repair addressed. A lane that fixes its instrument and resubmits unchanged should be told the score will not move before it resubmits, not after.
 
-## 73. A spatial instrument whose scale exceeds the feature it is meant to resolve
-
-The seam ramp weighted each grass tile by its distance to the nearest non-grass tile, and it was verified monotone: the falloff matched its target to within six points across four cameras, every bucket had n, and the ends were exact. It passed. And the frame showed pale marks sprinkled evenly across the entire field with no seam anywhere.
-
-The cause: the grass sits on a dithered kind field in thin patches, so nearly every grass tile is already one tile from meadow. Distance is 1 almost everywhere, so the heaviest step of the ramp covers the whole patch and the ramp never runs. A ramp that is perfectly monotone along an axis that has collapsed to a single value is a monotone measurement of nothing. On a feature thinner than the instrument's step, the instrument reports its own resolution rather than the feature.
-
-The replacement is a distributed quantity, not a local one: local grass fraction over a neighbourhood is high in the interior of a thick patch, intermediate at its edge, and low across a thin patch. Distance to the nearest non-grass tile is a local quantity that happens to take the same value everywhere on a thin patch, which is why it could not distinguish a lawn from a sprinkle. When an instrument cannot tell two visibly different things apart, the instrument is local and the property is distributed.
-
-**Rule:** before trusting a graded ramp or a distance-weighted field, check that the feature is thicker than the ramp's step. If the ramp is one tile wide and the feature is one tile wide, the ramp has no dynamic range and its monotonicity is guaranteed rather than earned. The test is the distribution of the input quantity, not the shape of the output: if distance-to-boundary takes essentially one value across the field, the ramp is measuring its own step size.
-
-## 74. A mutation harness whose mutant never reaches the code under test
+## 70. A mutation harness whose mutant never reaches the code under test
 
 The harness compiled a mutant module into a separate location. The code under test required the module by a path relative to its own directory, so it kept loading the shipped module. The rows that exercise the budget therefore ran the unmutated equations while the harness reported that the mutant had been applied.
 
@@ -502,19 +471,19 @@ The lane's first reading was that those rows "do not move under a model mutant b
 
 **Rule:** a mutation that cannot reach the code under test is indistinguishable from a mutation with no effect, and a mutation harness reports both identically. Before trusting any mutant count, prove that at least one known-effective mutant changes at least one measured output. A sweep that reports N/N without that proof is reporting N/N of an unknown. Any harness whose job is to detect a change must be shown to detect a change before its silence is read as evidence: the proof is not "the mutant was applied", it is "an output moved".
 
-## 75. A relative import makes the module under test unsubstitutable from outside
+## 71. A relative import makes the module under test unsubstitutable from outside
 
 If code reaches its dependency by a path relative to its own location, no external build can point it at a different version, and every test that assumes it can is testing the shipped code. It is a structural property of the module layout, and it is invisible until someone tries to substitute.
 
 **Rule:** before a harness substitutes a module, prove the substitution is reachable - the import has to resolve through a path the harness controls. A relative import from the importing module's own directory makes the shipped file the only file that can ever load.
 
-## 76. A parameter whose value is inconsistent within its own source cannot anchor anything
+## 72. A parameter whose value is inconsistent within its own source cannot anchor anything
 
 A reference printed 4 pmol/cm2 and 2.16 mM, which imply a 185 A space, while stating "of the order of 300 A" in the same paragraph - a 1.6x inconsistency inside the source itself. A row that misses by 0.6 against a parameter uncertain by 1.6x is not evidence of a model error.
 
 **Rule:** before scoring a row against a published parameter, check that the source is internally consistent and compute what its own quoted values imply. Where it is not, the honest label is "non-anchoring while the parameter is uncertain", which is a stronger statement than a miss: a miss claims the model is wrong, and this claims nothing can be concluded.
 
-## 77. A discriminator measured at the wrong spatial frequency
+## 73. A discriminator measured at the wrong spatial frequency
 
 The gate needed to tell water from blurred water. It measured mid-band luminance standard deviation, which is a coarse statistic. The field's contrast is coarse, so blurring removed almost nothing from it: 0.0678 at sigma 6, 0.0672 at sigma 10, 0.0667 at sigma 16, against 0.0696 unblurred. A 1.6 per cent change while the water went from sharp to dead. The gate passed a sigma-16 frame with every clause green.
 
