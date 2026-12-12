@@ -241,7 +241,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Thirty more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Thirty-one more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 
 ## 39. A filter applied to one input of a compound expression
 
@@ -434,6 +434,14 @@ The private copy of a document was built as the 38 original case studies plus on
 Two riders. The shape of a backup is a claim about what will be available, and it is usually written when everything is available: the test is not "can I read this now" but "can I read this when the other thing is gone". And the same defect appeared repeatedly in one night in other forms - a backup branch that was a sibling of the lane it was meant to preserve, a mirror that had never had a remote, and a gate document whose verdicts could not be reproduced without the local files. All of them are a durable artifact that quietly depends on something that will not be there.
 
 **Rule:** a copy is durable when it can be read alone. If reading it requires another repository, another account, another file, or another person, then what you have is an index, and an index is not a backup.
+
+## 69. A local quantity standing in for a distributed property, and the degenerate case it rewards
+
+A boundary between two terrain kinds was being judged, and the same mistake appeared three times in succession at three different scales. First the boundary was scored by the hue step at one column. Then by the luminance step at one tile. Then, once a graded transition was being built, by the per-tile drop at the boundary tile - which is the sharpest case, because spreading the same total contrast over more tiles necessarily lowers the step at any one tile. So the test rewarded a stripe and punished a transition: the lane was tuning toward the side its own instrument scored as worse, and an instruction had already been written that would have taken it there. The property was visibility of a boundary, which is distributed across the ramp; the quantity was the step at one point of it.
+
+Two riders. The instruction can carry the defect as easily as the instrument: the falloff target given for this fix was 0.5, 0.35, 0.15, 0.05, which puts half the effect in the first tile and is a line with a fade behind it, exactly what the render was already being criticised for - a reviewer caught it before the lane tuned to it. Whoever writes the target is as capable of encoding the degenerate case as whoever writes the metric. And the same shape appeared elsewhere the same night: a single-heading probe of a heading-dependent quantity, a percentile taken within the window being compared across, and a share-of-frame metric that peaks twice for opposite reasons. All are one number taken where the property varies.
+
+**Rule:** when a property is spread across a region, a statistic taken at one point of it will rank the degenerate case - the single hard edge, the one dominant tile, the spike - above the graded version you are trying to build. Test the total, the monotonicity across the region, and the return to baseline at both ends, and cap the share any one point may carry.
 
 ---
 
