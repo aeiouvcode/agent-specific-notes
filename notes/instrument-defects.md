@@ -8,7 +8,7 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 83 entries, 83 Rule lines, 26 standing rules, 598 lines.
+> This file: 84 entries, 84 Rule lines, 26 standing rules, 608 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
@@ -266,7 +266,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Forty-nine more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Fifty more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 ## 39. A filter applied to one input of a compound expression
 
 A composite term was filtered at one input while the other input kept the unfiltered value. Removing the filter from the direction moved the measured result from 20.6 to 16.6; removing it from the weight as well took it to 2.1. One of the two inputs had been carrying the defect for both.
@@ -537,6 +537,8 @@ A critic went back to the four trees it had graded and counted what was in each:
 
 The pattern is exact: the two lanes whose verdicts are about pixels shipped none of them, and the two whose verdicts are about scripts shipped everything.
 
+A rider on hashes: two lanes that shipped thin bundles the same night both reported a hash. A hash proves the file is the file it was; it says nothing about whether the file is sufficient. Hashing verifies integrity, and integrity is not completeness - the two are checked by different means, and only one of them was being checked.
+
 **Rule:** a lane that can ship a script ships its evidence, and a lane that can only ship a picture ships a claim. This is structural rather than careless - PNGs are large, nobody adds them to a repository by accident, and a lane that renders a frame to look at it has no natural moment at which the frame becomes an artifact. Any verdict that rests on a rendered frame must ship either the frame or a committed command that regenerates it byte-identically from the tree. Where the frames are too large to commit, the minimum is the manifest plus the exact command plus a stated expectation of determinism, and the lane must verify that regeneration claim itself from a clean clone before asserting it. A harness that renders its own frame is better than a committed PNG, because it cannot go stale.
 
 ## 78. A path check is not a content check
@@ -584,6 +586,14 @@ The real cause: the debris seeding draws random tiles and skips ineligible ones,
 A lane proved that no tree survives inside a bed rectangle, from the ordering of the soil pass after the tree passes, and then said plainly that a tree tile carries no ground record and so it could not prove every surviving tree is on grass. The proof was real, the limit was stated, and the reader knows exactly what they have.
 
 **Rule:** state the boundary of a proof in the same breath as the proof. An unqualified proof is read as covering the whole question, so a partial result stated without its limit is a stronger claim than the evidence supports - and the reader has no way to recover the limit later, because the reasoning that found it is not in the artifact.
+
+## 84. A transport that fails only at the destination
+
+`git bundle create` given a commit range produces a thin bundle - one that carries a delta against history the receiver may not have - and it produces it without complaint. The sender runs the command, gets a file, hashes it, reports the hash, and believes it has shipped evidence. The failure happens only on the receiver's disk, when the fetch refuses with "Repository lacks these prerequisite commits". One such bundle carried one ref and the correct tip, and a hash that matched what the lane claimed, and delivered zero objects: not even the tip commit was readable.
+
+**Rule:** a lane that ships a bundle it has not cloned has shipped an assertion about a bundle. The check costs one command - clone the bundle to a scratch directory and list the tree - and the sender runs it before the send, not the receiver after the failure. This is the same shape as a write not being done when the API says it is done, but the asymmetry is worse: an API write returns a status to the sender, so a careful sender can notice, while a transport has no return path at all - the sender's side is genuinely successful, the bytes exist, the hash is real - and the only witness to the failure is the receiver. Any step whose success can only be observed by the other party needs a local proxy for that observation, and here the proxy is "can I open it myself".
+
+And a receiver that gets a broken bundle should report the exact error and the missing prerequisite rather than "it did not work": "Repository lacks these prerequisite commits: 4d0546a" tells the sender precisely what to fix and makes the class visible, where "the bundle failed" would have been diagnosed as a transport glitch.
 
 ---
 
