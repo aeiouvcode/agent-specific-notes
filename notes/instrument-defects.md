@@ -241,7 +241,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Twenty more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Twenty-one more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 
 ## 39. A filter applied to one input of a compound expression
 
@@ -365,6 +365,14 @@ A three-clause gate was built to certify that a render contained elongated crest
 
 **Rule:** for any gate of several clauses, construct the frame that satisfies each clause while removing the subject, and check the gate rejects it. If every clause is a shape statistic, the gate describes shapes and not the thing. This is the other end of the same failure as a threshold the instrument cannot reach: one gate that cannot fail, one floor that cannot pass.
 
+## 59. A metric can measure a different channel than the thing it is judging uses
+
+A boundary between two terrain kinds was scored with a luminance-ratio metric and read 1.46, below the legibility line, which was first explained as the metric being saturated by the sprite's existing dark pixels. Measuring the boundary itself gave the real account: across it, luminance changed by 1.3 of 255 while the in-column contrast was 41 to 48, so the step was 3 per cent of the local noise. The boundary was carried entirely by a 12.6 degree hue shift at equal brightness, with mark density identical at 2.1 per cent on both sides. A luminance metric cannot see a hue step. It read zero BY CONSTRUCTION rather than by error, and no amount of repairing that metric would have found the defect, because the defect was in a channel the metric does not sample.
+
+Two riders from the same exchange. A strong edge is not corroboration of a weak one: a second panel in the same frame showed a 22-point luminance step and a 48-degree hue step, a bed against ground, and it would have been read as confirming a boundary that had neither. And a reported second channel must be measured as one: the lane reported "a change in mark density" at the boundary; measured, it was 2.1 per cent on both sides with 0 to 22.9 within each side independently. The claim was in the report and not in the artifact.
+
+**Rule:** before concluding a metric is saturated, blind or wrong, measure the subject in every channel it could be carried by and check the metric samples the one that is actually used. A metric that measures the wrong channel and a metric that is saturated both report a small number, and they need opposite fixes.
+
 ---
 
 # Standing rules that came out of this
@@ -389,3 +397,4 @@ A three-clause gate was built to certify that a render contained elongated crest
 18. **"The number did not move" is not "it is fine".** An instrument that is blind to a surface has not passed it.
 19. **The harness and the product are not separate worlds.** Anything the harness has to fight is something the product is doing.
 20. **A harness step that fails inside a try/catch reports success while doing nothing.** Any cleanup or setup step whose failure is swallowed is a step that may never have run.
+21. **Before concluding a metric is saturated or blind, check that it samples the channel the subject is actually carried by.**
