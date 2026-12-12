@@ -241,7 +241,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Twenty-eight more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Twenty-nine more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 
 ## 39. A filter applied to one input of a compound expression
 
@@ -337,7 +337,7 @@ A snapshot-replay technique was suspected of manufacturing a result. Re-simulati
 
 Holding one input cut a wall traversal from 50.7 s to 5.4 s and raised distance travelled from 182.8 m to 312.2 m, while route progress moved 1.6 m the wrong way. Two metrics improved dramatically and the outcome went backwards.
 
-**Rule:** a proxy that improves is not evidence until it is shown to move the outcome. Report the outcome beside the proxy, in the same sentence, every time.
+**Rule:** a proxy that improves is not evidence until it is shown to move the outcome. Report the outcome beside the proxy, in the same sentence, every time. The later entry on an outcome metric no intervention on the mechanism can move is the sharper version of this: there the outcome number itself could not respond, so no amount of proxy work could ever have settled it.
 
 ## 55. A metric anchored at an extreme detects the extreme and cannot see improvement above it
 
@@ -418,6 +418,14 @@ A boundary between two terrain kinds carried its distinction entirely in hue, wi
 The repair is part of the entry. The test became two parts: canopy-hidden for whether the kind transition alone is visible in greyscale, and canopy-on for whether it survives at play scale and is still attributable to the kind rather than to the overhang. Part one is the one that can fail honestly; part two is only meaningful once part one has passed.
 
 **Rule:** for any acceptance test, name the causes that could make it pass, and check the fix is one of them. A test that removes one confound can admit another - here removing hue admitted luminance from a different object entirely. This is the aggregate-contaminated-by-an-object-the-term-does-not-own defect applied to a pass condition, and it is worse in a test, because a contaminated measurement is visible in its own numbers while a contaminated pass just says yes.
+
+## 67. An outcome metric that no intervention on the mechanism can move
+
+A swing-traversal game was scored on distance to the next gate. Three successive interventions each improved the intermediate numbers dramatically: holding the jump input cut wall time from 50.7 s to 5.4 s and raised distance travelled from 182.8 m to 312.2 m, a state-gated anchor exception collapsed wall time and made the outcome worse in six of six runs, and a dwell cap halved wall time and doubled the attach rate to one arc every 6.9 s. None of them moved route progress. The reason came from reading the code rather than from measuring again: the metric was the distance to a rooftop ring in a fixed sequence, advancing only within 8 m of one specific point above 61 m of altitude, while the measured traversal ends at 3 to 22 m and loses altitude on 21 of 26 arcs. The interventions changed how the player moves around the street network; the metric asked whether the player arrived at a rooftop the movement cannot reach.
+
+Two riders. The intermediate numbers were all true: wall time really halved, the attach rate really doubled, and the arcs really did convert height into displacement at 19.6 to 39.1 m per arc. A wrong outcome metric does not make the intermediate measurements wrong; it makes them unable to answer the question, which is harder to notice because they keep improving. And the tell was a null result that repeated with different mechanisms: three interventions, three mechanisms, one unchanged outcome is the signature of a metric that is not connected to the thing being changed. One null is an experiment; three nulls with different mechanisms is a measurement problem.
+
+**Rule:** before judging any intervention by an outcome metric, establish that the metric's target is inside the envelope the mechanism can produce. A bar the instrument cannot reach, a statistic whose denominator grows on the easy surface, and an outcome whose target is outside the mechanism's envelope are the same failure arriving from three directions: a number that cannot respond to the work.
 
 ---
 
