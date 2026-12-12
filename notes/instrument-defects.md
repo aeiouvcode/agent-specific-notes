@@ -8,7 +8,7 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 72 entries, 72 Rule lines, 22 standing rules, 493 lines.
+> This file: 73 entries, 73 Rule lines, 23 standing rules, 506 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
@@ -256,7 +256,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Thirty-four more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Thirty-five more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 
 ## 39. A filter applied to one input of a compound expression
 
@@ -456,6 +456,8 @@ A boundary between two terrain kinds was being judged, and the same mistake appe
 
 Two riders. The instruction can carry the defect as easily as the instrument: the falloff target given for this fix was 0.5, 0.35, 0.15, 0.05, which puts half the effect in the first tile and is a line with a fade behind it, exactly what the render was already being criticised for - a reviewer caught it before the lane tuned to it. Whoever writes the target is as capable of encoding the degenerate case as whoever writes the metric. And the same shape appeared elsewhere the same night: a single-heading probe of a heading-dependent quantity, a percentile taken within the window being compared across, and a share-of-frame metric that peaks twice for opposite reasons. All are one number taken where the property varies.
 
+A third rider, from the same seam work: a target expressed as a share of a total is dominated by the count of units when the units are unevenly distributed. A 40 per cent cap across a 3:1 tile ratio is a statement about tile count, not about the effect, so such criteria belong per unit or per bucket.
+
 **Rule:** when a property is spread across a region, a statistic taken at one point of it will rank the degenerate case - the single hard edge, the one dominant tile, the spike - above the graded version you are trying to build. Test the total, the monotonicity across the region, and the return to baseline at both ends, and cap the share any one point may carry.
 
 ## 70. A row that compares a parameter to a measurement is not a test of the model
@@ -479,6 +481,16 @@ The second half is the generalisable part: the guard family was non-monotone. El
 A review scored an artifact low, and the score was dominated by a did-not-run: 407 files, zero rendered frames, so no verdict could be reproduced. The lane's repair work touched only the verifiability half - the instrument - and left the artifact untouched. Resubmitted, the score could not move, because nothing the score was about had changed.
 
 **Rule:** before a lane resubmits after a repair, separate the part of the score that came from an unreadable artifact from the part that came from the artifact itself, and say which half the repair addressed. A lane that fixes its instrument and resubmits unchanged should be told the score will not move before it resubmits, not after.
+
+## 73. A spatial instrument whose scale exceeds the feature it is meant to resolve
+
+The seam ramp weighted each grass tile by its distance to the nearest non-grass tile, and it was verified monotone: the falloff matched its target to within six points across four cameras, every bucket had n, and the ends were exact. It passed. And the frame showed pale marks sprinkled evenly across the entire field with no seam anywhere.
+
+The cause: the grass sits on a dithered kind field in thin patches, so nearly every grass tile is already one tile from meadow. Distance is 1 almost everywhere, so the heaviest step of the ramp covers the whole patch and the ramp never runs. A ramp that is perfectly monotone along an axis that has collapsed to a single value is a monotone measurement of nothing. On a feature thinner than the instrument's step, the instrument reports its own resolution rather than the feature.
+
+The replacement is a distributed quantity, not a local one: local grass fraction over a neighbourhood is high in the interior of a thick patch, intermediate at its edge, and low across a thin patch. Distance to the nearest non-grass tile is a local quantity that happens to take the same value everywhere on a thin patch, which is why it could not distinguish a lawn from a sprinkle. When an instrument cannot tell two visibly different things apart, the instrument is local and the property is distributed.
+
+**Rule:** before trusting a graded ramp or a distance-weighted field, check that the feature is thicker than the ramp's step. If the ramp is one tile wide and the feature is one tile wide, the ramp has no dynamic range and its monotonicity is guaranteed rather than earned. The test is the distribution of the input quantity, not the shape of the output: if distance-to-boundary takes essentially one value across the field, the ramp is measuring its own step size.
 
 ---
 
@@ -506,3 +518,4 @@ A review scored an artifact low, and the score was dominated by a did-not-run: 4
 20. **A harness step that fails inside a try/catch reports success while doing nothing.** Any cleanup or setup step whose failure is swallowed is a step that may never have run.
 21. **Before concluding a metric is saturated or blind, check that it samples the channel the subject is actually carried by.**
 22. **A write is not done when the API says it is done.** Read the object back and compare it byte-for-byte: reads against the served bytes, writes against the stored bytes.
+23. **The frame overrules the metric.** When a clean measurement and a rendered frame disagree about a visual property, the metric is what is wrong. Report it in that order.
