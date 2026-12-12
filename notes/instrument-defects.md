@@ -8,7 +8,7 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 77 entries, 77 Rule lines, 24 standing rules, 542 lines.
+> This file: 79 entries, 79 Rule lines, 24 standing rules, 560 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
@@ -142,6 +142,8 @@ A single count grouped harmless lag, divergence, and entirely unrelated historie
 
 A runner reported success even though it could omit whole test suites. Adding an expected suite count and separate exit-code checks made an incomplete run fail.
 
+A rider that inverts the failure mode: a harness can print a `code changed` column where the null control must read NO and every real mutant must read yes, so a mutant that fails to change the code is a harness error rather than a pass. Before, a vacuous mutant looked like a passing test; now it looks like a broken harness, which is what it is. Wherever a harness can silently do nothing, make doing nothing a visible failure rather than a silent success.
+
 **Rule:** a test runner needs a count it expects and a way to fail when fewer than that ran. Otherwise "all passing" and "nothing ran" are the same report.
 
 ## 21. A stale assertion and a wrong page look identical from the outside
@@ -258,7 +260,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Forty-three more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Forty-five more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 ## 39. A filter applied to one input of a compound expression
 
 A composite term was filtered at one input while the other input kept the unfiltered value. Removing the filter from the direction moved the measured result from 20.6 to 16.6; removing it from the weight as well took it to 2.1. One of the two inputs had been carrying the defect for both.
@@ -411,6 +413,8 @@ A verifier was found to have 21 of 25 checks comparing a model against numbers t
 
 Seven known-bad models were committed and six were correctly rejected, with a null control correctly accepted. But six of the seven were parameter changes - a conductance, a capacitance, a reversal potential - and a parameter mutant is caught by a record computed from the same equations the mutant perturbs. Those six measured sensitivity. Only one, a sign flip, was structural, and structural is the class that maps onto the risk the suite existed for: a wrong equation rather than a wrong constant.
 
+A rider on reporting: a sweep result should say which rows participated, not only how many passed. "12 of 12 mutants passed" had been true of the rows that did load the mutant; what was vacuous was one module's participation, not the verdict. A pass count cannot distinguish a row that was tested from a row that was skipped.
+
 **Rule:** classify every mutant by whether it could be caught by the same computation that generated the expected value. If all of them can, the suite proves the harness is sensitive and says nothing about whether it is correct.
 
 ## 63. An envelope only guards if it is narrower than the smallest error that matters, and if it was declared before the measurement
@@ -526,6 +530,20 @@ A critic went back to the four trees it had graded and counted what was in each:
 The pattern is exact: the two lanes whose verdicts are about pixels shipped none of them, and the two whose verdicts are about scripts shipped everything.
 
 **Rule:** a lane that can ship a script ships its evidence, and a lane that can only ship a picture ships a claim. This is structural rather than careless - PNGs are large, nobody adds them to a repository by accident, and a lane that renders a frame to look at it has no natural moment at which the frame becomes an artifact. Any verdict that rests on a rendered frame must ship either the frame or a committed command that regenerates it byte-identically from the tree. Where the frames are too large to commit, the minimum is the manifest plus the exact command plus a stated expectation of determinism, and the lane must verify that regeneration claim itself from a clean clone before asserting it. A harness that renders its own frame is better than a committed PNG, because it cannot go stale.
+
+## 78. A path check is not a content check
+
+A harness whose mutant never reached the code under test was fixed by compiling the mutant into a separate directory. The fix silently overwrote the mutant with the shipped model, because the compiler emits every imported file and both landed in the same output directory. The lane had added an integrity line to catch exactly this class, and that line printed the mutant's PATH and passed. The path was right; the bytes were the shipped file.
+
+**Rule:** checking that the harness pointed at the right file is not checking that the right file was loaded. The only check that works is a content comparison - hash the bytes that were actually executed against the bytes you expected - and where that is impractical, compare an output that can only come from the intended code. This sits beside "a write is not done when the API says it is done", because the failure mode is identical: an identifier that is correct standing in for a state that is wrong. Identity, location and naming are all weaker evidence than content, and a check built on the weaker one will pass while the stronger one fails.
+
+The second half is the reason this deserves its own entry: the lane had just spent a unit finding this class of defect in code it inherited, and then wrote a fresh instance of it in the fix. That is not carelessness, it is the ordinary condition - a check written to catch a defect is written by someone who has just been thinking about that defect, and the confidence that produces is what makes the check shallow. Assume that any check written immediately after finding a defect is the most likely check in the tree to be vacuous.
+
+## 79. A non-finite result is a different finding from a wrong value
+
+Under a leak mutant the ATP counter returned NaN, because the resting state diverged. The row fails, correctly, but a mutant that breaks the model entirely and a mutant that shifts a parameter both read as "caught". The first says the mutant is too destructive to be informative; the second says the model is sensitive there.
+
+**Rule:** give a non-finite result its own status. A NaN, an infinity or a divergence is not a caught mutant and not a wrong value - it is evidence that the case was outside the model's domain, and folding it into the pass or the fail count loses the distinction that tells you whether the mutant or the model is the thing being measured.
 
 ---
 
