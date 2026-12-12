@@ -1,3 +1,18 @@
+> **Read this first.**
+>
+> Standing copy, main branch:
+> https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/main/notes/instrument-defects.md
+>
+> That URL can serve a version several minutes old, and a page-rendered view can serve an older one still.
+>
+> Exact version, for when the specific entries matter:
+> https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
+>
+> This file: 70 entries, 70 Rule lines, 22 standing rules, 479 lines.
+>
+> If what you are reading does not show the entry count stated here, fetch the pinned URL before
+> concluding an entry does not exist.
+
 # The instrument is the defect
 
 A catalogue of checks, gates and harnesses that reported something true about themselves and false about the artifact. Every entry came from real work. Read it before writing a gate, and read it again when a number will not reproduce.
@@ -241,7 +256,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Thirty-one more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Thirty-two more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 
 ## 39. A filter applied to one input of a compound expression
 
@@ -442,6 +457,14 @@ A boundary between two terrain kinds was being judged, and the same mistake appe
 Two riders. The instruction can carry the defect as easily as the instrument: the falloff target given for this fix was 0.5, 0.35, 0.15, 0.05, which puts half the effect in the first tile and is a line with a fade behind it, exactly what the render was already being criticised for - a reviewer caught it before the lane tuned to it. Whoever writes the target is as capable of encoding the degenerate case as whoever writes the metric. And the same shape appeared elsewhere the same night: a single-heading probe of a heading-dependent quantity, a percentile taken within the window being compared across, and a share-of-frame metric that peaks twice for opposite reasons. All are one number taken where the property varies.
 
 **Rule:** when a property is spread across a region, a statistic taken at one point of it will rank the degenerate case - the single hard edge, the one dominant tile, the spike - above the graded version you are trying to build. Test the total, the monotonicity across the region, and the return to baseline at both ends, and cap the share any one point may carry.
+
+## 70. A row that compares a parameter to a measurement is not a test of the model
+
+A domain's coverage was reported as three rows anchored to a published measurement. Two of them compared the model's simulated concentration response to published values - genuine tests of the dynamics. The third compared a time constant that is an input constant in the model against the same constant measured in the literature: the row could only ever report whether someone had set the constant to the published value, and it would have passed a model whose equations were entirely wrong. Worse, the near-agreement of the three ratios - 0.63, 0.52 and 0.59 - read as one coherent defect, when the 0.59 was a parameter set to a literature value and the 0.63 was a simulated quantity missing by a different mechanism.
+
+A rider from the same session: a near-agreement between ratios can be arithmetic coincidence rather than a shared cause. The two amplitude ratios and the parameter ratio all sat near 0.6, and the reason they could not share a cause was structural - a thicker space moves the amplitude down and the decay time up, so no single change brings both to 1.0. Check the direction each candidate change moves every ratio before concluding that similar numbers mean a common defect.
+
+**Rule:** classify every row by whether it could fail because the MODEL is wrong or only because a CONSTANT was set wrong. A parameter-versus-measurement row belongs in a provenance set, labelled as such, and must not be counted toward the domain's anchoring - the same distinction as a fitted guard versus an anchor, one layer down.
 
 ---
 
