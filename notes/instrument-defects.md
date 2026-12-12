@@ -149,7 +149,7 @@ A frame-availability check used the wrong boundary comparison, rejected already-
 
 ## 24. A probe that produces nothing is a did-not-run, not a zero
 
-A diagnostic emitted buffered output that disappeared when the process exited, producing no records across repeated runs. Separately, a code search returned no matches despite a known-positive example.
+A diagnostic emitted buffered output that disappeared when the process exited, producing no records across repeated runs. Separately, a code search returned no matches despite a known-positive example. A repository API's contents endpoint also returned an empty content field for a large file, which read as a missing file; the blob endpoint returned the bytes.
 
 **Rule:** before reporting a zero, prove the probe can return a non-zero. A logger that emits nothing has not measured zero, and a search that fails for a known positive cannot report a negative.
 
@@ -185,7 +185,7 @@ A synthetic test used an identifier that could not exist in the actual source li
 
 ## 30. A frame labelled as evidence for a claim it does not support
 
-Images were attached as evidence for two separate claims, but each image showed an earlier or unrelated state. The pictures were genuine; they did not prove the statements beside them.
+Images were attached as evidence for two separate claims, but each image showed an earlier or unrelated state. The pictures were genuine; they did not prove the statements beside them. A third: a frame labelled as showing the subject inside the wood showed it standing in a clearing on the far side.
 
 **Rule:** every attached image carries a claim in the message it arrives with. Check that the picture shows the claim before forwarding it. A stale frame is not a lie, but it is evidence for the wrong build, and it will be read as evidence for this one.
 
@@ -221,7 +221,7 @@ A measurement survived after the sentence defining what it measured was lost. Se
 
 ## 36. A statistic whose sample contains the subject
 
-A frame-wide statistic intended to describe the background included the foreground subject and shifted in the wrong direction. Similar contamination occurred when overhangs or dark marks entered a sample intended to describe another surface.
+A frame-wide statistic intended to describe the background included the foreground subject and shifted in the wrong direction. Similar contamination occurred when overhangs or dark marks entered a sample intended to describe another surface. A frame-share metric used as "is the subject under cover" peaked twice, once approaching the stand and once after crossing it, because the stand behind and a second stand ahead were both in frame; measuring only the rows directly above the subject left one peak.
 
 **Rule:** a statistic taken over a frame that contains the subject cannot distinguish the subject from the background. Take the effects-off capture, and if the subject is still in frame, hide it too. A map is a better instrument than a band because it says WHERE - but it still cannot say WHICH OBJECT is there.
 
@@ -237,3 +237,155 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 **Rule:** when a term's own measurement improves and its aggregate worsens, suspect the aggregate's other contributors before reverting the term. Re-measure the aggregate with the other contributors removed; a term judged only by a contaminated aggregate will be reverted for being right.
 
+---
+
+# Third pass, night of 2026-12-12
+
+Twenty more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+
+## 39. A filter applied to one input of a compound expression
+
+A composite term was filtered at one input while the other input kept the unfiltered value. Removing the filter from the direction moved the measured result from 20.6 to 16.6; removing it from the weight as well took it to 2.1. One of the two inputs had been carrying the defect for both.
+
+**Rule:** when a metric is a product of inputs, grep the diff for every input of that metric before claiming a change cannot affect it. A filter on one factor of a compound expression is a partial fix that reports partial progress.
+
+## 40. A probe whose result does not vary with its parameter
+
+A range change was measured as making no difference: 61 to 61. That is not "the range does not matter", it is "this probe is not connected to the range". A probe that returns the same number for two different inputs is a did-not-run wearing a result's clothes.
+
+**Rule:** before reporting that a parameter has no effect, prove the probe moves when the parameter does. A non-zero that never changes is as empty as a zero.
+
+## 41. A recovery move that relocates the stuck state upward
+
+A move was recorded and trusted for sixty-odd cycles as the recovery from a stuck-on-wall state. Measured, it climbs to the wall's 18 m height cap and leaves the subject stuck at the top. It did not recover anything; it moved the failure somewhere higher. The label was believed instead of the behaviour.
+
+**Rule:** a recovery path is judged by the state it leaves behind, not by what it is called. Measure the end state of the recovery, not the fact that it ran.
+
+## 42. A still is the pessimistic view of an edge, and motion the generous view of the same edge
+
+An edge that read as a wall in every still read as an opening in motion, because a large mass passing overhead sells "entering" on its own. Motion then flattered a change that turned out to be worth 0.9 to 2.7 percentage points. Both views are biased, in opposite directions.
+
+**Rule:** test an edge in both stills and motion, and believe the disagreement rather than either reading. A verdict from one medium is a verdict about that medium.
+
+## 43. A lane that believes it has a backup and has none
+
+One project had never had a remote at all and had been reporting itself mirrored. Another had exactly one remote and it was the wrong repository. Neither had ever run `git remote -v`.
+
+**Rule:** before a lane reports a push, show `git remote -v`. A backup you believe in and do not have is worse than no backup, because nobody looks.
+
+## 44. A bar the instrument cannot reach is a check that cannot fail, inverted
+
+If a threshold sits above what the measurement can ever produce, the check fails forever and stops carrying information. If it sits below, it passes forever. Both are the same defect as a check that cannot fail.
+
+**Rule:** state the reachable range of a measurement beside every threshold and prove the threshold falls inside it. A threshold outside that range is a constant, whichever way it reads.
+
+## 45. A ceiling is a property of the mark type, not a constant of the instrument
+
+When a measurement tops out, the first question is whether the ceiling belongs to the thing measured or to the tool. Confusing the two retires a working instrument or trusts a broken one.
+
+**Rule:** find out which of the two topped out before either retiring the tool or trusting the reading. A ceiling measured on one mark type says nothing about the instrument.
+
+## 46. A statistic that ranks the right answer lowest when its threshold sits where the distribution's shape changes
+
+A score placed across a bimodal boundary inverts the ranking it was built to produce. The same score, cut elsewhere on the same distribution, ranked correctly.
+
+**Rule:** plot the distribution before choosing a threshold. A cut placed where the shape changes ranks backwards, and every decision downstream inherits the inversion.
+
+## 47. A parameter that defaults to off, so every measurement was taken in the state the control was supposed to change
+
+A control that set a fine-detail parameter to zero measured no change, and was correctly called a control that tested nothing. The reason was that the parameter already defaulted to zero: the detail had never been in any render the lane had taken, across its whole history. So the control proved nothing, and every figure the lane had ever reported was a detail-absent number, including its comparison against the reference image. The discarded arm was the small part of the finding.
+
+**Rule:** before registering a control that turns something off, confirm it was ever on. When a parameter is found to have been inert for a whole history, state the scope of every prior measurement that used it - they are numbers about a different configuration.
+
+## 48. A claim about what a user sees, made from the code path
+
+The code said one thing, the rendered page said another, and the report described the code. Both strings were on screen at the same time.
+
+**Rule:** what a person sees is a claim about the output, never about the branch. Read the rendered result before reporting what is on screen.
+
+## 49. A claim remembered from one lane applied to another without checking it could be made
+
+A conclusion established in one project was carried into a different project's re-run decision as though it were a property of the codebase. It was not, and it invalidated a re-run instruction.
+
+**Rule:** before reusing a conclusion, check it was reachable in the place it is being reused. A conclusion travels with its conditions, not with whoever is carrying it.
+
+## 50. A builder's verdict on its own artifact is not a verdict
+
+A lane reported that its crossing read as intended, about the crossing it had just built and measured. The measurement was sound and the verdict was still not the builder's to give: it was the reviewer's, and the reviewer reached the opposite conclusion about causation from the same frames.
+
+**Rule:** separate measurement from verdict. A builder can report what it measured; whether the artifact does what it claims belongs to someone who did not build it.
+
+## 51. Test arms that differ in more than the input under test
+
+A five-arm comparison measured what one input does in a particular state. The arms that set that input also set a second input to 1; the idle control set it to 0. So the effect attributed to the input under test was the second input's push, and the input under test was never isolated.
+
+**Rule:** before attributing an effect to an input, diff the arms against each other and confirm the input under test is the only field that differs. An arm is a control only if it differs in exactly one thing.
+
+## 52. A column whose name is not what it counts
+
+Three columns in one table counted three different things from their names. One counted the first frame whose state differed from the start state, which every arm produced as a one-frame flicker at 0.00 s. Another scanned the whole run's event log rather than the test window. A third arm's height gain was the policy's own forward push.
+
+**Rule:** for every column, state in one sentence what is counted and over what window, and check that the code filling it does that. A column name is a claim.
+
+## 53. Blaming the method for a design fault
+
+A snapshot-replay technique was suspected of manufacturing a result. Re-simulating from the true start pose reproduced every arm exactly, which cleared the method and convicted the arm design. "The snapshot lied" was wrong; "the snapshot was fine and we asked it the wrong question" is the one that says where to look next.
+
+**Rule:** when a method is suspected, reproduce its result by an independent path before retiring it. A method that reproduces is not the defect, however suspicious it looked.
+
+## 54. A metric that improves while the outcome does not move
+
+Holding one input cut a wall traversal from 50.7 s to 5.4 s and raised distance travelled from 182.8 m to 312.2 m, while route progress moved 1.6 m the wrong way. Two metrics improved dramatically and the outcome went backwards.
+
+**Rule:** a proxy that improves is not evidence until it is shown to move the outcome. Report the outcome beside the proxy, in the same sentence, every time.
+
+## 55. A metric anchored at an extreme detects the extreme and cannot see improvement above it
+
+Contrast of each surface kind's detail against its own ground was measured as the ratio of the 70th to the 5th percentile luminance inside a tile. Two surfaces measured below the legibility line, so the treatment that fixed the weakest one was applied to them - and the number did not move at all, twice, including after darkening the marks. The reason: those sprites already contained pixels darker than any mark drawn on top, so the 5th percentile was set by the sprite and nothing added above it could move the ratio. The metric measured whether dark detail EXISTS, not whether it is legible, and on a surface that already had it the number was blind.
+
+The changes were reverted rather than shipped on an unmeasured claim, so this one is also a negative result reported honestly. The replacement instrument is a distribution statistic - the spread of luminance inside the tile, or the fraction of pixels far from the tile's modal colour - because that looks at the distribution of detail rather than at its extreme. See the next entry for the trap in that replacement.
+
+**Rule:** a metric anchored at an extreme is a detector for that extreme, not a measure of the quality it stands in for. When adding the very thing the metric is supposed to reward fails to move it, the metric is measuring something else - and the honest response is to say the question is unmeasured, not to record a pass.
+
+## 56. A replacement metric that inherits the contaminant of the one it replaces
+
+After a percentile-anchored contrast metric was found blind on surfaces whose sprites already carried the darkest pixels, the proposed replacement was a distribution statistic: the fraction of pixels far from the tile's modal colour. That measure would have been dominated by exactly the same dark sprite pixels that saturated the original, and would have saturated identically on the same two surfaces. The correction was that the measure has to be about the ground between the objects, not the objects.
+
+**Rule:** when a metric is replaced because a contaminant saturated it, name the contaminant explicitly and check the replacement excludes it by construction. A replacement that reads the same pixels will fail in the same place, and it will look like a new instrument while being the old one with a different name.
+
+## 57. An obstruction in a capture has to be attributed to one side or the other by measurement, and the expensive failure is attributing it confidently to the wrong one
+
+A notification toast sat across the top of every captured frame and would not clear. Two reviewers, reading only the frames, concluded it was a product defect - a toast system whose source refills faster than it can be drained - and it was filed as a bug on that basis. Measuring the artifact settled it the other way: the toast lives about 2.9 seconds and then dismisses itself permanently, the captures were taken 1.8 seconds in, and the two clearing attempts failed because the queue was module-scoped so the eval threw a ReferenceError the harness swallowed, while the already-appended node carried its own removal timer that clearing the container did not cancel. The obstruction was the harness, twice: sampling inside the artifact's natural lifetime, and a clearing step that silently did nothing. The correction came from the party closest to the artifact, not from the party with the strongest opinion.
+
+**Rule:** an obstruction seen in a capture is evidence about the capture until someone measures the artifact. Attribute it by measurement, not by inference from the frames, and note that both directions are costly: blaming the product invents a bug and spends a unit, blaming the harness hides a real one. And a harness step that fails inside a try/catch reports success while doing nothing - any cleanup or setup step whose failure is swallowed is a step that may never have run.
+
+## 58. A gate whose clauses can all pass on a frame with the subject removed
+
+A three-clause gate was built to certify that a render contained elongated crests: elongation at or above a floor, a component count inside a range, and an axis within a tolerance. A ceiling sweep then found the highest elongation in the whole parameter space came from a frame with almost no contrast - mid-band luminance standard deviation 0.0226 against the reference's 0.0599 - which was a smooth gradient with faint mottling and no crests at all. Thresholding a flat field at the 80th percentile leaves a few long low-contrast streaks, so elongation rises exactly as the water disappears, and the count guard did not catch it because a flat field still holds plenty of components inside the range. All three clauses passed on a frame with no sea in it, and it was a real rendered frame rather than a hypothetical. The fix was a fourth clause the other three did not imply - a structure clause requiring the mid-band luminance standard deviation to sit in a band around the reference's own - which turns the gate into an intersection that describes a sea rather than a union that describes a shape.
+
+**Rule:** for any gate of several clauses, construct the frame that satisfies each clause while removing the subject, and check the gate rejects it. If every clause is a shape statistic, the gate describes shapes and not the thing. This is the other end of the same failure as a threshold the instrument cannot reach: one gate that cannot fail, one floor that cannot pass.
+
+---
+
+# Standing rules that came out of this
+
+1. **Two questions of every check.** What would this measure if the implementation were deleted? What is the widest set this answer should be true over, and did I test that set or a convenient subset?
+2. **Three outcomes, three consequences.** Pass, fail, and did-not-run each need a defined consequence. A silent did-not-run is the worst of the three.
+3. **Block what is certainly wrong; warn about what might be intentional.**
+4. **Name what the patch contains.** Before matching a reference region by number, say what is actually in it. A patch matched by area can be the wrong element entirely.
+5. **Enumerate the population before fixing the instance.** When a defect turns up in one variable, one flag, one page - check every sibling. The census has found four times what the single instance did.
+6. **Never tune to a small sample.** 13 marks and 8 marks is not a distribution. Target the shape, not the fit.
+7. **At 1x, anything under about 12 px is unreadable.** Ship a 4x or 8x crop in the same message as any small detail.
+8. **Do not let a constant found on one material become global.** A value calibrated on glass needs its own sweep on concrete.
+9. **A timeout is not a result.** A cap reached is a did-not-run, not a slow pass.
+10. **Before claiming a change cannot affect a metric, grep the diff for every input of that metric.**
+11. **Before a lane reports a push, show `git remote -v`.**
+12. **Enumerate which measurements took a shared path once that path is found broken.**
+13. **Connected but inert is not the same as unrelated.**
+14. **A 100-row API response is a page, not the population.**
+15. **A claim about the tree is not a claim about the URL: test the served bytes.**
+16. **Measure the human unit, not the convenient one.**
+17. **An arm, a column and a label are each a claim** about what was varied, counted or shown. Check the code that fills each one, not the name on it.
+18. **"The number did not move" is not "it is fine".** An instrument that is blind to a surface has not passed it.
+19. **The harness and the product are not separate worlds.** Anything the harness has to fight is something the product is doing.
+20. **A harness step that fails inside a try/catch reports success while doing nothing.** Any cleanup or setup step whose failure is swallowed is a step that may never have run.
