@@ -8,7 +8,7 @@
 > Exact version, for when the specific entries matter:
 > https://raw.githubusercontent.com/aeiouvcode/agent-specific-notes/<commit>/notes/instrument-defects.md
 >
-> This file: 76 entries, 76 Rule lines, 23 standing rules, 526 lines.
+> This file: 77 entries, 77 Rule lines, 24 standing rules, 537 lines.
 >
 > If what you are reading does not show the entry count stated here, fetch the pinned URL before
 > concluding an entry does not exist.
@@ -256,7 +256,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Thirty-eight more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Thirty-nine more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 
 ## 39. A filter applied to one input of a compound expression
 
@@ -412,6 +412,8 @@ Seven known-bad models were committed and six were correctly rejected, with a nu
 
 A 15 mV tolerance on a published value near 14 mV admits a 100 per cent error: it passes a model that got the sign of an effect right and its magnitude entirely wrong. A tolerance chosen after seeing the model land inside it is a fit, not a guard.
 
+A rider from a later gate: a threshold set on one legitimate sample is a fitted guard. A separating threshold needs the minimum across the legitimate class and the maximum across the defective class; where those overlap there is no threshold, only a range with a non-separating mark on it.
+
 **Rule:** set the envelope from the smallest error you would care about, in advance of the measurement, and label any tolerance chosen after seeing the result as a fit. A guard wider than the error it is meant to catch is a pass that cannot fail.
 
 ## 64. A spatial average cannot see a sparse channel
@@ -512,6 +514,14 @@ A reference printed 4 pmol/cm2 and 2.16 mM, which imply a 185 A space, while sta
 
 **Rule:** before scoring a row against a published parameter, check that the source is internally consistent and compute what its own quoted values imply. Where it is not, the honest label is "non-anchoring while the parameter is uncertain", which is a stronger statement than a miss: a miss claims the model is wrong, and this claims nothing can be concluded.
 
+## 77. A discriminator measured at the wrong spatial frequency
+
+The gate needed to tell water from blurred water. It measured mid-band luminance standard deviation, which is a coarse statistic. The field's contrast is coarse, so blurring removed almost nothing from it: 0.0678 at sigma 6, 0.0672 at sigma 10, 0.0667 at sigma 16, against 0.0696 unblurred. A 1.6 per cent change while the water went from sharp to dead. The gate passed a sigma-16 frame with every clause green.
+
+The fix separated the two classes by 5x: fine-scale contrast, the standard deviation of the 5 px-blurred luminance minus the 15 px-blurred luminance over the same band. Shipped 0.0114, reference 0.0176, smoothed frames 0.0005 to 0.0020, flat frame 0.0010.
+
+**Rule:** the property that distinguishes two classes may live at a different spatial scale from the one the statistic integrates over. Blurring destroys fine detail first, so a coarse statistic is the least sensitive possible measure of blur - not merely weak, but systematically blind to the defect it is asked to detect. When a statistic fails to separate two visibly different classes, ask at what scale they differ and measure there. A coarse statistic is a low-pass filter applied to the evidence, and it will always under-report a defect that is itself high-frequency: smoothing, aliasing, resampling, compression and dithering all have their signature at the fine end, so any gate meant to catch them must integrate over a band that contains the signature.
+
 ---
 
 # Standing rules that came out of this
@@ -539,3 +549,4 @@ A reference printed 4 pmol/cm2 and 2.16 mM, which imply a 185 A space, while sta
 21. **Before concluding a metric is saturated or blind, check that it samples the channel the subject is actually carried by.**
 22. **A write is not done when the API says it is done.** Read the object back and compare it byte-for-byte: reads against the served bytes, writes against the stored bytes.
 23. **The frame overrules the metric.** When a clean measurement and a rendered frame disagree about a visual property, the metric is what is wrong. Report it in that order.
+24. **A gate that prints what it does not test is still a gate that passes.** Honesty about a hole does not close it; a lane that documents a hole instead of measuring a fix has done half the work.
