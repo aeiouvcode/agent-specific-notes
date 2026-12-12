@@ -241,7 +241,7 @@ A local visual treatment improved its own target while worsening a whole-image s
 
 # Third pass, night of 2026-12-12
 
-Twenty-seven more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
+Twenty-eight more, all from one night of re-verification. The first two passes named the shapes of a broken instrument. This pass is mostly about scope: a measurement that was right about a smaller set than the claim it was turned into.
 
 ## 39. A filter applied to one input of a compound expression
 
@@ -410,6 +410,14 @@ A terrain boundary was being scored by the mean luminance and mean hue of each c
 A reviewer's boundary measurement showed two clean hue populations, 74.5-77.7 and 87.2-93.1, with no columns between them. The lane's attempted reproduction read 80.6-82.9 - entirely inside that empty gap. That single fact proved it was measuring a different boundary, before anyone compared coordinates, because a measurement on the edge must show one cluster on each side.
 
 **Rule:** when reproducing someone's measurement, first check that your values fall in the same populations theirs did. Values landing in a gap that should be empty are a location error, not a disagreement, and they are cheaper to detect than a coordinate comparison.
+
+## 66. An acceptance test that can pass for a cause the fix did not produce
+
+A boundary between two terrain kinds carried its distinction entirely in hue, with no luminance step, so the fix was to add a non-hue channel. The acceptance test written for it was "the boundary must be visible in greyscale at 1x with the canopy on" - greyscale because that removes hue, canopy on because the player sees the canopy. The lane then measured the same boundary with the canopy on and found luminance stepping by about 31 while the hue step vanished: the canopy overhang. So the test would have passed on the canopy shadow alone, whatever the fix did or did not do, because a 31-point luminance step is visible in greyscale without any help from the terrain.
+
+The repair is part of the entry. The test became two parts: canopy-hidden for whether the kind transition alone is visible in greyscale, and canopy-on for whether it survives at play scale and is still attributable to the kind rather than to the overhang. Part one is the one that can fail honestly; part two is only meaningful once part one has passed.
+
+**Rule:** for any acceptance test, name the causes that could make it pass, and check the fix is one of them. A test that removes one confound can admit another - here removing hue admitted luminance from a different object entirely. This is the aggregate-contaminated-by-an-object-the-term-does-not-own defect applied to a pass condition, and it is worse in a test, because a contaminated measurement is visible in its own numbers while a contaminated pass just says yes.
 
 ---
 
